@@ -1,0 +1,1503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bank Account Management System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        /* ── Top Nav ── */
+        .topbar {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topbar .logo {
+            font-size: 1.25rem;
+            font-weight: 700;
+            color: #38bdf8;
+        }
+        .topbar .back { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
+        .topbar .back:hover { color: #e2e8f0; }
+
+        /* ── Layout ── */
+        .app { display: flex; min-height: calc(100vh - 53px); }
+
+        .sidebar {
+            width: 260px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            padding: 24px 0;
+            flex-shrink: 0;
+        }
+
+        .sidebar h3 {
+            padding: 0 20px;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .sidebar button {
+            display: block;
+            width: 100%;
+            text-align: left;
+            padding: 10px 20px;
+            background: none;
+            border: none;
+            color: #cbd5e1;
+            font-size: 0.92rem;
+            cursor: pointer;
+            transition: background 0.15s, color 0.15s;
+        }
+        .sidebar button:hover { background: #334155; color: #fff; }
+        .sidebar button.active { background: #0ea5e9; color: #fff; font-weight: 600; }
+
+        .sidebar .divider { height: 1px; background: #334155; margin: 16px 0; }
+
+        .main {
+            flex: 1;
+            padding: 32px 40px;
+            overflow-y: auto;
+        }
+
+        .main h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 24px;
+            color: #f1f5f9;
+        }
+
+        /* ── Cards ── */
+        .stat-cards {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 32px;
+            flex-wrap: wrap;
+        }
+        .stat-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 20px 24px;
+            min-width: 200px;
+            flex: 1;
+        }
+        .stat-card .label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+        .stat-card .value.blue { color: #38bdf8; }
+        .stat-card .value.green { color: #4ade80; }
+        .stat-card .value.purple { color: #a78bfa; }
+        .stat-card .value.red { color: #f87171; }
+        .stat-card .value.amber { color: #fbbf24; }
+
+        /* ── Forms ── */
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+        .form-group input, .form-group select {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px 14px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 8px;
+            color: #e2e8f0;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group input:focus, .form-group select:focus { border-color: #38bdf8; }
+
+        .btn {
+            display: inline-block;
+            padding: 10px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #0ea5e9; color: #fff; }
+        .btn-success { background: #22c55e; color: #fff; }
+        .btn-danger { background: #ef4444; color: #fff; }
+        .btn-purple { background: #8b5cf6; color: #fff; }
+        .btn-amber { background: #f59e0b; color: #000; }
+
+        .btn + .btn { margin-left: 10px; }
+
+        /* ── Tables ── */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 16px;
+        }
+        th, td {
+            padding: 12px 16px;
+            text-align: left;
+            border-bottom: 1px solid #1e293b;
+            font-size: 0.9rem;
+        }
+        th {
+            background: #1e293b;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        tr:hover td { background: #1e293b44; }
+
+        .badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 0.78rem;
+            font-weight: 600;
+        }
+        .badge-success { background: #16a34a22; color: #4ade80; }
+        .badge-fail { background: #dc262622; color: #f87171; }
+        .badge-checking { background: #0ea5e922; color: #38bdf8; }
+        .badge-savings { background: #8b5cf622; color: #a78bfa; }
+        .badge-warn { background: #f59e0b22; color: #fbbf24; }
+
+        /* ── Toast ── */
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        .toast {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 10px;
+            padding: 14px 20px;
+            margin-bottom: 10px;
+            min-width: 300px;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { border-left: 4px solid #22c55e; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast .toast-title { font-weight: 600; font-size: 0.9rem; }
+        .toast .toast-msg { font-size: 0.83rem; color: #94a3b8; margin-top: 4px; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* ── Sections (show/hide) ── */
+        .section { display: none; }
+        .section.active { display: block; }
+
+        /* ── Statement ── */
+        .statement {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px 28px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.88rem;
+            white-space: pre-wrap;
+            line-height: 1.6;
+            color: #cbd5e1;
+            max-width: 750px;
+        }
+
+        /* ── Account row actions ── */
+        .actions-cell button {
+            padding: 5px 12px;
+            font-size: 0.8rem;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            margin-right: 4px;
+            font-weight: 600;
+            transition: opacity 0.15s;
+        }
+        .actions-cell button:hover { opacity: 0.8; }
+        .actions-cell .act-deposit { background: #22c55e; color: #fff; }
+        .actions-cell .act-withdraw { background: #f59e0b; color: #000; }
+        .actions-cell .act-statement { background: #6366f1; color: #fff; }
+        .actions-cell .act-close { background: #ef4444; color: #fff; }
+
+        /* ── Inline form row ── */
+        .inline-form {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+        .inline-form .form-group { margin-bottom: 0; }
+
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: #64748b;
+        }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+        .empty-state p { font-size: 1rem; }
+
+        /* ════════════════════════════════════════════════════════════════ */
+        /* ML STYLES                                                       */
+        /* ════════════════════════════════════════════════════════════════ */
+
+        .ml-panel {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .ml-panel h3 { font-size: 1.1rem; margin-bottom: 16px; color: #f1f5f9; }
+        .ml-panel .sub { font-size: 0.85rem; color: #94a3b8; margin-bottom: 16px; }
+
+        /* Gauge */
+        .gauge-wrap { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+        .gauge {
+            background: #0f172a;
+            border-radius: 12px;
+            padding: 20px;
+            min-width: 160px;
+            text-align: center;
+            flex: 1;
+        }
+        .gauge-circle {
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            margin: 0 auto 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            position: relative;
+        }
+        .gauge-circle::before {
+            content: '';
+            position: absolute;
+            inset: 4px;
+            border-radius: 50%;
+            background: #0f172a;
+        }
+        .gauge-circle span { position: relative; z-index: 1; }
+        .gauge-label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .gauge-detail { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+
+        /* Risk colors */
+        .risk-low { color: #4ade80; }
+        .risk-med { color: #fbbf24; }
+        .risk-high { color: #f87171; }
+        .gauge-low { background: conic-gradient(#4ade80 var(--pct), #334155 0); }
+        .gauge-med { background: conic-gradient(#fbbf24 var(--pct), #334155 0); }
+        .gauge-high { background: conic-gradient(#f87171 var(--pct), #334155 0); }
+
+        /* Training info */
+        .training-info {
+            background: #0f172a;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+        }
+        .training-info .ti-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 4px 0;
+        }
+        .training-info .ti-label { color: #64748b; }
+        .training-info .ti-value { color: #e2e8f0; font-weight: 600; }
+        .training-bar {
+            height: 6px;
+            background: #334155;
+            border-radius: 3px;
+            margin-top: 8px;
+            overflow: hidden;
+        }
+        .training-bar .fill {
+            height: 100%;
+            border-radius: 3px;
+            background: linear-gradient(90deg, #0ea5e9, #22c55e);
+            transition: width 0.5s;
+        }
+
+        /* Chart bars */
+        .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 180px; margin: 20px 0; padding: 0 4px; }
+        .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+        .bar-col .bar {
+            width: 100%;
+            max-width: 50px;
+            border-radius: 4px 4px 0 0;
+            transition: height 0.4s;
+            min-height: 2px;
+        }
+        .bar-col .bar-label { font-size: 0.7rem; color: #64748b; margin-top: 6px; text-align: center; }
+        .bar-col .bar-value { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 4px; }
+
+        /* Health meter */
+        .health-meter {
+            height: 12px;
+            background: #334155;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 8px 0;
+        }
+        .health-meter .fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.5s;
+        }
+        .health-excellent .fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+        .health-good .fill { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+        .health-fair .fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .health-poor .fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .ml-tag {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            background: #8b5cf622;
+            color: #a78bfa;
+            margin-left: 8px;
+            vertical-align: middle;
+        }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span class="logo">🏦 Bank Account Management System</span>
+        <a href="index.html" class="back">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="app">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <h3>Navigation</h3>
+            <button class="active" onclick="showSection('dashboard')">Dashboard</button>
+            <button onclick="showSection('open-account')">Open Account</button>
+            <button onclick="showSection('deposit')">Deposit</button>
+            <button onclick="showSection('withdraw')">Withdraw</button>
+            <button onclick="showSection('transfer')">Transfer</button>
+            <div class="divider"></div>
+            <h3>Reports</h3>
+            <button onclick="showSection('transactions')">Transaction History</button>
+            <button onclick="showSection('statement')">Monthly Statement</button>
+            <div class="divider"></div>
+            <h3>Admin</h3>
+            <button onclick="applyMonthlyInterest()">Apply Monthly Interest</button>
+            <button onclick="resetMonthlyCounters()">Reset Monthly Counters</button>
+            <div class="divider"></div>
+            <h3>ML Analytics</h3>
+            <button onclick="showSection('fraud-detection')">Fraud Detection</button>
+            <button onclick="showSection('spending-forecast')">Spending Forecast</button>
+            <button onclick="showSection('account-health')">Account Health Score</button>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main">
+            <!-- DASHBOARD -->
+            <div id="sec-dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="stat-cards" id="stat-cards"></div>
+                <h3 style="margin-bottom: 12px; color: #94a3b8; font-size: 0.9rem;">All Accounts</h3>
+                <div id="accounts-table-wrap"></div>
+            </div>
+
+            <!-- OPEN ACCOUNT -->
+            <div id="sec-open-account" class="section">
+                <h2>Open New Account</h2>
+                <div class="form-group">
+                    <label>Customer Name</label>
+                    <input type="text" id="oa-name" placeholder="e.g. John Doe">
+                </div>
+                <div class="form-group">
+                    <label>Account Type</label>
+                    <select id="oa-type">
+                        <option value="CHECKING">Checking</option>
+                        <option value="SAVINGS">Savings</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Initial Deposit ($)</label>
+                    <input type="number" id="oa-deposit" placeholder="0.00" min="0" step="0.01">
+                </div>
+                <button class="btn btn-primary" onclick="openAccount()">Open Account</button>
+            </div>
+
+            <!-- DEPOSIT -->
+            <div id="sec-deposit" class="section">
+                <h2>Deposit Funds</h2>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="dep-account"></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="dep-amount" placeholder="0.00" min="0.01" step="0.01">
+                </div>
+                <button class="btn btn-success" onclick="doDeposit()">Deposit</button>
+            </div>
+
+            <!-- WITHDRAW -->
+            <div id="sec-withdraw" class="section">
+                <h2>Withdraw Funds</h2>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="wd-account"></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="wd-amount" placeholder="0.00" min="0.01" step="0.01">
+                </div>
+                <button class="btn btn-amber" onclick="doWithdraw()">Withdraw</button>
+            </div>
+
+            <!-- TRANSFER -->
+            <div id="sec-transfer" class="section">
+                <h2>Transfer Funds</h2>
+                <div class="form-group">
+                    <label>From Account</label>
+                    <select id="tf-from"></select>
+                </div>
+                <div class="form-group">
+                    <label>To Account</label>
+                    <select id="tf-to"></select>
+                </div>
+                <div class="form-group">
+                    <label>Amount ($)</label>
+                    <input type="number" id="tf-amount" placeholder="0.00" min="0.01" step="0.01">
+                </div>
+                <button class="btn btn-purple" onclick="doTransfer()">Transfer</button>
+            </div>
+
+            <!-- TRANSACTION HISTORY -->
+            <div id="sec-transactions" class="section">
+                <h2>Transaction History</h2>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="th-account" onchange="loadTransactions()"></select>
+                </div>
+                <div id="txn-table-wrap"></div>
+            </div>
+
+            <!-- MONTHLY STATEMENT -->
+            <div id="sec-statement" class="section">
+                <h2>Monthly Statement</h2>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="st-account"></select>
+                </div>
+                <button class="btn btn-primary" onclick="showStatement()" style="margin-bottom:20px;">Generate Statement</button>
+                <div id="statement-output"></div>
+            </div>
+
+            <!-- ══════ ML: FRAUD DETECTION ══════ -->
+            <div id="sec-fraud-detection" class="section">
+                <h2>Fraud Detection <span class="ml-tag">Neural Network</span></h2>
+                <div id="fraud-training-info"></div>
+                <div id="fraud-content"></div>
+            </div>
+
+            <!-- ══════ ML: SPENDING FORECAST ══════ -->
+            <div id="sec-spending-forecast" class="section">
+                <h2>Spending Forecast <span class="ml-tag">Linear Regression</span></h2>
+                <div class="form-group">
+                    <label>Account</label>
+                    <select id="sf-account" onchange="loadSpendingForecast()"></select>
+                </div>
+                <div id="forecast-content"></div>
+            </div>
+
+            <!-- ══════ ML: ACCOUNT HEALTH ══════ -->
+            <div id="sec-account-health" class="section">
+                <h2>Account Health Score <span class="ml-tag">Multi-Factor Analysis</span></h2>
+                <div id="health-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+    // ════════════════════════════════════════════════════════════════
+    // Business Logic — mirrors the Java models and service exactly
+    // ════════════════════════════════════════════════════════════════
+
+    const AccountType = { CHECKING: 'CHECKING', SAVINGS: 'SAVINGS' };
+    const TransactionType = { DEPOSIT: 'DEPOSIT', WITHDRAWAL: 'WITHDRAWAL', TRANSFER: 'TRANSFER' };
+    const TransactionStatus = { SUCCESS: 'SUCCESS', FAILED: 'FAILED' };
+
+    class Transaction {
+        constructor(id, timestamp, type, amount, balanceBefore, balanceAfter, status, failureReason) {
+            this.transactionId = id;
+            this.timestamp = timestamp;
+            this.type = type;
+            this.amount = amount;
+            this.balanceBefore = balanceBefore;
+            this.balanceAfter = balanceAfter;
+            this.status = status;
+            this.failureReason = failureReason;
+        }
+    }
+
+    class Account {
+        constructor(accountNumber, customerName, accountType, initialDeposit) {
+            this.accountNumber = accountNumber;
+            this.customerName = customerName;
+            this.accountType = accountType;
+            this.balance = initialDeposit;
+            this.transactionHistory = [];
+            this.monthlyTransactionCount = 0;
+            this.monthlyWithdrawalCount = 0;
+        }
+
+        generateTxnId() {
+            return 'TXN-' + crypto.randomUUID().substring(0, 8).toUpperCase();
+        }
+
+        createSuccessTxn(type, amount, before, after) {
+            const txn = new Transaction(this.generateTxnId(), new Date(), type, amount, before, after, TransactionStatus.SUCCESS, null);
+            this.transactionHistory.push(txn);
+            return txn;
+        }
+
+        createFailedTxn(type, amount, reason) {
+            const txn = new Transaction(this.generateTxnId(), new Date(), type, amount, this.balance, this.balance, TransactionStatus.FAILED, reason);
+            this.transactionHistory.push(txn);
+            return txn;
+        }
+
+        deposit(amount) {
+            if (amount <= 0) return this.createFailedTxn(TransactionType.DEPOSIT, amount, 'Deposit amount must be positive');
+            const before = this.balance;
+            this.balance += amount;
+            this.monthlyTransactionCount++;
+            return this.createSuccessTxn(TransactionType.DEPOSIT, amount, before, this.balance);
+        }
+
+        withdraw(amount) {
+            if (amount <= 0) return this.createFailedTxn(TransactionType.WITHDRAWAL, amount, 'Withdrawal amount must be positive');
+            const validationError = this.validateWithdrawal(amount);
+            if (validationError) return this.createFailedTxn(TransactionType.WITHDRAWAL, amount, validationError);
+            const fee = this.getTransactionFee();
+            const totalDeduction = amount + fee;
+            if (totalDeduction > this.balance) {
+                return this.createFailedTxn(TransactionType.WITHDRAWAL, amount, 'Insufficient funds' + (fee > 0 ? ` (including $${fee.toFixed(2)} transaction fee)` : ''));
+            }
+            const before = this.balance;
+            this.balance -= totalDeduction;
+            this.monthlyTransactionCount++;
+            this.monthlyWithdrawalCount++;
+            return this.createSuccessTxn(TransactionType.WITHDRAWAL, amount, before, this.balance);
+        }
+
+        transferOut(amount) {
+            if (amount <= 0) return this.createFailedTxn(TransactionType.TRANSFER, amount, 'Transfer amount must be positive');
+            const validationError = this.validateWithdrawal(amount);
+            if (validationError) return this.createFailedTxn(TransactionType.TRANSFER, amount, validationError);
+            const fee = this.getTransactionFee();
+            const totalDeduction = amount + fee;
+            if (totalDeduction > this.balance) {
+                return this.createFailedTxn(TransactionType.TRANSFER, amount, 'Insufficient funds in source account' + (fee > 0 ? ` (including $${fee.toFixed(2)} transaction fee)` : ''));
+            }
+            const before = this.balance;
+            this.balance -= totalDeduction;
+            this.monthlyTransactionCount++;
+            this.monthlyWithdrawalCount++;
+            return this.createSuccessTxn(TransactionType.TRANSFER, amount, before, this.balance);
+        }
+
+        transferIn(amount) {
+            const before = this.balance;
+            this.balance += amount;
+            this.monthlyTransactionCount++;
+            return this.createSuccessTxn(TransactionType.TRANSFER, amount, before, this.balance);
+        }
+
+        resetMonthlyCounters() {
+            this.monthlyTransactionCount = 0;
+            this.monthlyWithdrawalCount = 0;
+        }
+    }
+
+    class CheckingAccount extends Account {
+        static FREE_TRANSACTIONS = 10;
+        static TRANSACTION_FEE = 2.50;
+        constructor(accountNumber, customerName, initialDeposit) {
+            super(accountNumber, customerName, AccountType.CHECKING, initialDeposit);
+        }
+        validateWithdrawal(amount) {
+            const fee = this.getTransactionFee();
+            if (amount + fee > this.balance) {
+                return 'Insufficient funds' + (fee > 0 ? ` (including $${fee.toFixed(2)} transaction fee)` : '');
+            }
+            return null;
+        }
+        getTransactionFee() {
+            return this.monthlyTransactionCount >= CheckingAccount.FREE_TRANSACTIONS ? CheckingAccount.TRANSACTION_FEE : 0.0;
+        }
+    }
+
+    class SavingsAccount extends Account {
+        static MINIMUM_BALANCE = 100.00;
+        static MONTHLY_INTEREST_RATE = 0.02;
+        static MAX_WITHDRAWALS = 5;
+        constructor(accountNumber, customerName, initialDeposit) {
+            super(accountNumber, customerName, AccountType.SAVINGS, initialDeposit);
+        }
+        validateWithdrawal(amount) {
+            if (this.monthlyWithdrawalCount >= SavingsAccount.MAX_WITHDRAWALS) {
+                return `Maximum withdrawals per month (${SavingsAccount.MAX_WITHDRAWALS}) exceeded`;
+            }
+            const afterWithdrawal = this.balance - amount;
+            if (afterWithdrawal < SavingsAccount.MINIMUM_BALANCE) {
+                return `Withdrawal would bring balance ($${afterWithdrawal.toFixed(2)}) below minimum required ($${SavingsAccount.MINIMUM_BALANCE.toFixed(2)})`;
+            }
+            return null;
+        }
+        getTransactionFee() { return 0.0; }
+        applyInterest() {
+            const interest = this.balance * SavingsAccount.MONTHLY_INTEREST_RATE;
+            if (interest > 0) {
+                const before = this.balance;
+                this.balance += interest;
+                this.monthlyTransactionCount++;
+                this.createSuccessTxn(TransactionType.DEPOSIT, interest, before, this.balance);
+                return interest;
+            }
+            return 0;
+        }
+    }
+
+    class Bank {
+        constructor() {
+            this.accounts = new Map();
+            this.accountSequence = 0;
+        }
+        generateAccountNumber() {
+            this.accountSequence++;
+            return 'ACC-' + String(this.accountSequence).padStart(6, '0');
+        }
+        openAccount(customerName, accountType, initialDeposit) {
+            if (!customerName || !customerName.trim()) throw new Error('Customer name cannot be blank');
+            if (initialDeposit < 0) throw new Error('Initial deposit cannot be negative');
+            if (accountType === AccountType.SAVINGS && initialDeposit < 100) {
+                throw new Error('Savings account requires a minimum initial deposit of $100.00');
+            }
+            const accNum = this.generateAccountNumber();
+            let account;
+            if (accountType === AccountType.CHECKING) {
+                account = new CheckingAccount(accNum, customerName, initialDeposit);
+            } else {
+                account = new SavingsAccount(accNum, customerName, initialDeposit);
+            }
+            this.accounts.set(accNum, account);
+            return account;
+        }
+        closeAccount(accountNumber) {
+            const account = this.accounts.get(accountNumber);
+            if (!account) throw new Error('Account not found: ' + accountNumber);
+            if (Math.abs(account.balance) > 0.001) {
+                throw new Error(`Cannot close account: balance is $${account.balance.toFixed(2)} (must be $0.00)`);
+            }
+            this.accounts.delete(accountNumber);
+            return true;
+        }
+        deposit(accountNumber, amount) {
+            const account = this.accounts.get(accountNumber);
+            if (!account) throw new Error('Account not found: ' + accountNumber);
+            return account.deposit(amount);
+        }
+        withdraw(accountNumber, amount) {
+            const account = this.accounts.get(accountNumber);
+            if (!account) throw new Error('Account not found: ' + accountNumber);
+            return account.withdraw(amount);
+        }
+        transfer(fromNum, toNum, amount) {
+            const fromAcc = this.accounts.get(fromNum);
+            const toAcc = this.accounts.get(toNum);
+            if (!fromAcc) throw new Error('Source account not found: ' + fromNum);
+            if (!toAcc) throw new Error('Destination account not found: ' + toNum);
+            if (fromNum === toNum) throw new Error('Cannot transfer to the same account');
+            const debitTxn = fromAcc.transferOut(amount);
+            if (debitTxn.status === TransactionStatus.FAILED) return [debitTxn];
+            const creditTxn = toAcc.transferIn(amount);
+            return [debitTxn, creditTxn];
+        }
+        applyMonthlyInterest() {
+            const results = [];
+            for (const [, account] of this.accounts) {
+                if (account instanceof SavingsAccount) {
+                    const before = account.balance;
+                    const interest = account.applyInterest();
+                    results.push({ account: account.accountNumber, name: account.customerName, before, after: account.balance, interest });
+                }
+            }
+            return results;
+        }
+        resetAllMonthlyCounters() {
+            for (const [, account] of this.accounts) {
+                account.resetMonthlyCounters();
+            }
+        }
+        generateMonthlyStatement(accountNumber) {
+            const account = this.accounts.get(accountNumber);
+            if (!account) throw new Error('Account not found: ' + accountNumber);
+            let s = '';
+            s += '\n+========================================================================+\n';
+            s += `|  MONTHLY STATEMENT -- Account: ${accountNumber.padEnd(42)}|\n`;
+            s += `|  Customer: ${account.customerName.padEnd(61)}|\n`;
+            s += `|  Account Type: ${account.accountType.padEnd(57)}|\n`;
+            s += '+========================================================================+\n';
+            s += '|  TRANSACTIONS                                                          |\n';
+            s += '+========================================================================+\n';
+            if (account.transactionHistory.length === 0) {
+                s += '|  No transactions this period.                                          |\n';
+            } else {
+                for (const txn of account.transactionHistory) {
+                    const ts = formatDate(txn.timestamp);
+                    let line = `  [${txn.transactionId}] ${ts} | ${txn.type} | $${txn.amount.toFixed(2)} | Before: $${txn.balanceBefore.toFixed(2)} | After: $${txn.balanceAfter.toFixed(2)} | ${txn.status}`;
+                    if (txn.status === TransactionStatus.FAILED && txn.failureReason) {
+                        line += ` (${txn.failureReason})`;
+                    }
+                    s += line + '\n';
+                }
+            }
+            s += '+========================================================================+\n';
+            s += `|  ENDING BALANCE: $${account.balance.toFixed(2).padEnd(53)}|\n`;
+            s += `|  TOTAL TRANSACTIONS THIS MONTH: ${String(account.monthlyTransactionCount).padEnd(40)}|\n`;
+            s += '+========================================================================+\n';
+            return s;
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML ENGINE — Vanilla JS implementations
+    // ════════════════════════════════════════════════════════════════
+
+    /** Simple feedforward neural network with backpropagation */
+    class NeuralNetwork {
+        constructor(layerSizes) {
+            this.layers = layerSizes;
+            this.weights = [];
+            this.biases = [];
+            for (let i = 0; i < layerSizes.length - 1; i++) {
+                this.weights.push(this._randomMatrix(layerSizes[i], layerSizes[i + 1]));
+                this.biases.push(new Array(layerSizes[i + 1]).fill(0).map(() => (Math.random() - 0.5) * 0.5));
+            }
+            this.trainLoss = [];
+        }
+
+        _randomMatrix(rows, cols) {
+            const scale = Math.sqrt(2.0 / rows); // He initialization
+            return Array.from({ length: rows }, () =>
+                Array.from({ length: cols }, () => (Math.random() - 0.5) * 2 * scale)
+            );
+        }
+
+        _sigmoid(x) { return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x)))); }
+        _sigmoidDeriv(sx) { return sx * (1 - sx); }
+
+        forward(input) {
+            let activations = [input];
+            let current = input;
+            for (let l = 0; l < this.weights.length; l++) {
+                const next = new Array(this.biases[l].length);
+                for (let j = 0; j < next.length; j++) {
+                    let sum = this.biases[l][j];
+                    for (let i = 0; i < current.length; i++) {
+                        sum += current[i] * this.weights[l][i][j];
+                    }
+                    next[j] = this._sigmoid(sum);
+                }
+                activations.push(next);
+                current = next;
+            }
+            this._activations = activations;
+            return current;
+        }
+
+        _trainSample(input, target, lr) {
+            const output = this.forward(input);
+            const L = this.weights.length;
+            const deltas = new Array(L);
+
+            // Output layer deltas
+            deltas[L - 1] = output.map((o, i) => (target[i] - o) * this._sigmoidDeriv(o));
+
+            // Hidden layer deltas (backprop)
+            for (let l = L - 2; l >= 0; l--) {
+                deltas[l] = new Array(this.biases[l].length);
+                for (let i = 0; i < deltas[l].length; i++) {
+                    let error = 0;
+                    for (let j = 0; j < deltas[l + 1].length; j++) {
+                        error += deltas[l + 1][j] * this.weights[l + 1][i][j];
+                    }
+                    deltas[l][i] = error * this._sigmoidDeriv(this._activations[l + 1][i]);
+                }
+            }
+
+            // Update weights and biases
+            for (let l = 0; l < L; l++) {
+                for (let i = 0; i < this._activations[l].length; i++) {
+                    for (let j = 0; j < deltas[l].length; j++) {
+                        this.weights[l][i][j] += lr * deltas[l][j] * this._activations[l][i];
+                    }
+                }
+                for (let j = 0; j < this.biases[l].length; j++) {
+                    this.biases[l][j] += lr * deltas[l][j];
+                }
+            }
+
+            return target.reduce((s, t, i) => s + (t - output[i]) ** 2, 0) / target.length;
+        }
+
+        train(dataset, epochs = 500, lr = 0.3) {
+            this.trainLoss = [];
+            for (let e = 0; e < epochs; e++) {
+                let totalLoss = 0;
+                for (const { input, target } of dataset) {
+                    totalLoss += this._trainSample(input, target, lr);
+                }
+                this.trainLoss.push(totalLoss / dataset.length);
+            }
+            return this.trainLoss;
+        }
+
+        predict(input) {
+            return this.forward(input);
+        }
+    }
+
+    /** Simple linear regression (OLS) */
+    class LinearRegression {
+        constructor() { this.slope = 0; this.intercept = 0; this.r2 = 0; }
+
+        fit(X, y) {
+            const n = X.length;
+            if (n < 2) { this.slope = 0; this.intercept = n === 1 ? y[0] : 0; this.r2 = 0; return; }
+            let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+            for (let i = 0; i < n; i++) { sx += X[i]; sy += y[i]; sxy += X[i] * y[i]; sx2 += X[i] * X[i]; }
+            const denom = n * sx2 - sx * sx;
+            this.slope = denom === 0 ? 0 : (n * sxy - sx * sy) / denom;
+            this.intercept = (sy - this.slope * sx) / n;
+            const yMean = sy / n;
+            let ssRes = 0, ssTot = 0;
+            for (let i = 0; i < n; i++) {
+                ssRes += (y[i] - this.predict(X[i])) ** 2;
+                ssTot += (y[i] - yMean) ** 2;
+            }
+            this.r2 = ssTot === 0 ? 0 : Math.max(0, 1 - ssRes / ssTot);
+        }
+
+        predict(x) { return this.slope * x + this.intercept; }
+    }
+
+    /** Z-score anomaly detector */
+    class AnomalyDetector {
+        constructor() { this.mean = 0; this.std = 0; }
+
+        fit(data) {
+            const n = data.length;
+            if (n === 0) return;
+            this.mean = data.reduce((s, d) => s + d, 0) / n;
+            this.std = Math.sqrt(data.reduce((s, d) => s + (d - this.mean) ** 2, 0) / n);
+        }
+
+        score(value) {
+            if (this.std === 0) return 0;
+            return Math.min(1, Math.abs((value - this.mean) / this.std) / 3);
+        }
+
+        isAnomaly(value, threshold = 0.67) {
+            return this.score(value) >= threshold;
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // UI Controller
+    // ════════════════════════════════════════════════════════════════
+
+    const bank = new Bank();
+
+    // Seed demo data with more transactions for ML training
+    (function seedDemo() {
+        bank.openAccount('Alice Johnson', AccountType.CHECKING, 5000);
+        bank.openAccount('Bob Smith', AccountType.SAVINGS, 10000);
+        bank.openAccount('Carol Davis', AccountType.CHECKING, 2500);
+        bank.openAccount('David Lee', AccountType.SAVINGS, 500);
+
+        // More transactions for better ML analysis
+        const txns = [
+            ['ACC-000001', 'deposit', 1200], ['ACC-000001', 'deposit', 850],
+            ['ACC-000001', 'withdraw', 300], ['ACC-000001', 'withdraw', 150],
+            ['ACC-000001', 'deposit', 2200], ['ACC-000001', 'withdraw', 400],
+            ['ACC-000001', 'deposit', 600], ['ACC-000001', 'withdraw', 75],
+            ['ACC-000001', 'withdraw', 220], ['ACC-000001', 'deposit', 950],
+            ['ACC-000001', 'withdraw', 180], ['ACC-000001', 'deposit', 1100],
+            ['ACC-000002', 'deposit', 3000], ['ACC-000002', 'deposit', 1500],
+            ['ACC-000002', 'withdraw', 200], ['ACC-000002', 'deposit', 4500],
+            ['ACC-000002', 'withdraw', 300], ['ACC-000002', 'deposit', 2000],
+            ['ACC-000003', 'deposit', 800], ['ACC-000003', 'withdraw', 150],
+            ['ACC-000003', 'deposit', 450], ['ACC-000003', 'withdraw', 100],
+            ['ACC-000003', 'deposit', 1200], ['ACC-000003', 'withdraw', 350],
+            ['ACC-000004', 'deposit', 250], ['ACC-000004', 'deposit', 175],
+        ];
+        for (const [acc, type, amt] of txns) {
+            if (type === 'deposit') bank.deposit(acc, amt);
+            else bank.withdraw(acc, amt);
+        }
+        bank.transfer('ACC-000001', 'ACC-000003', 500);
+        bank.transfer('ACC-000002', 'ACC-000004', 1000);
+    })();
+
+    function formatDate(d) {
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function fmt(n) { return '$' + n.toFixed(2); }
+
+    function toast(title, msg, type = 'success') {
+        const container = document.getElementById('toasts');
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.innerHTML = `<div class="toast-title">${title}</div><div class="toast-msg">${msg}</div>`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    }
+
+    function escapeHtml(text) {
+        const div = document.createElement('div');
+        div.textContent = text;
+        return div.innerHTML;
+    }
+
+    // ── Section switching ──
+    function showSection(name) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + name).classList.add('active');
+
+        // Highlight active sidebar button by matching section name
+        document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+        const allBtns = document.querySelectorAll('.sidebar button');
+        const sectionMap = {
+            'dashboard': 0, 'open-account': 1, 'deposit': 2, 'withdraw': 3, 'transfer': 4,
+            'transactions': 5, 'statement': 6,
+            'fraud-detection': 9, 'spending-forecast': 10, 'account-health': 11
+        };
+        if (sectionMap[name] !== undefined && allBtns[sectionMap[name]]) {
+            allBtns[sectionMap[name]].classList.add('active');
+        }
+
+        refreshDropdowns();
+        if (name === 'dashboard') refreshDashboard();
+        if (name === 'transactions') loadTransactions();
+        if (name === 'fraud-detection') runFraudDetection();
+        if (name === 'spending-forecast') loadSpendingForecast();
+        if (name === 'account-health') runAccountHealth();
+    }
+
+    function refreshDropdowns() {
+        const selectors = ['dep-account', 'wd-account', 'tf-from', 'tf-to', 'th-account', 'st-account', 'sf-account'];
+        for (const id of selectors) {
+            const sel = document.getElementById(id);
+            if (!sel) continue;
+            const prev = sel.value;
+            sel.innerHTML = '';
+            for (const [num, acc] of bank.accounts) {
+                const opt = document.createElement('option');
+                opt.value = num;
+                opt.textContent = `${num} — ${acc.customerName} (${acc.accountType}) — ${fmt(acc.balance)}`;
+                sel.appendChild(opt);
+            }
+            if (prev && bank.accounts.has(prev)) sel.value = prev;
+        }
+    }
+
+    function refreshDashboard() {
+        let totalBalance = 0, checkingCount = 0, savingsCount = 0;
+        for (const [, acc] of bank.accounts) {
+            totalBalance += acc.balance;
+            if (acc.accountType === AccountType.CHECKING) checkingCount++;
+            else savingsCount++;
+        }
+        document.getElementById('stat-cards').innerHTML = `
+            <div class="stat-card"><div class="label">Total Accounts</div><div class="value blue">${bank.accounts.size}</div></div>
+            <div class="stat-card"><div class="label">Total Balance</div><div class="value green">${fmt(totalBalance)}</div></div>
+            <div class="stat-card"><div class="label">Checking Accounts</div><div class="value blue">${checkingCount}</div></div>
+            <div class="stat-card"><div class="label">Savings Accounts</div><div class="value purple">${savingsCount}</div></div>
+        `;
+        const wrap = document.getElementById('accounts-table-wrap');
+        if (bank.accounts.size === 0) {
+            wrap.innerHTML = '<div class="empty-state"><span class="icon">🏦</span><p>No accounts yet. Open one to get started!</p></div>';
+            return;
+        }
+        let html = `<table><thead><tr><th>Account #</th><th>Customer</th><th>Type</th><th>Balance</th><th>Monthly Txns</th><th>Actions</th></tr></thead><tbody>`;
+        for (const [num, acc] of bank.accounts) {
+            const typeBadge = acc.accountType === AccountType.CHECKING
+                ? '<span class="badge badge-checking">Checking</span>'
+                : '<span class="badge badge-savings">Savings</span>';
+            html += `<tr>
+                <td><strong>${num}</strong></td>
+                <td>${acc.customerName}</td>
+                <td>${typeBadge}</td>
+                <td><strong>${fmt(acc.balance)}</strong></td>
+                <td>${acc.monthlyTransactionCount}</td>
+                <td class="actions-cell">
+                    <button class="act-deposit" onclick="quickDeposit('${num}')">Deposit</button>
+                    <button class="act-withdraw" onclick="quickWithdraw('${num}')">Withdraw</button>
+                    <button class="act-statement" onclick="quickStatement('${num}')">Statement</button>
+                    <button class="act-close" onclick="closeAccount('${num}')">Close</button>
+                </td>
+            </tr>`;
+        }
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+    }
+
+    function quickDeposit(accNum) { showSection('deposit'); document.getElementById('dep-account').value = accNum; }
+    function quickWithdraw(accNum) { showSection('withdraw'); document.getElementById('wd-account').value = accNum; }
+    function quickStatement(accNum) { showSection('statement'); document.getElementById('st-account').value = accNum; showStatement(); }
+
+    function openAccount() {
+        const name = document.getElementById('oa-name').value.trim();
+        const type = document.getElementById('oa-type').value;
+        const deposit = parseFloat(document.getElementById('oa-deposit').value) || 0;
+        try {
+            const acc = bank.openAccount(name, type, deposit);
+            toast('Account Opened', `${acc.accountNumber} for ${acc.customerName} with ${fmt(deposit)}`);
+            document.getElementById('oa-name').value = '';
+            document.getElementById('oa-deposit').value = '';
+            showSection('dashboard');
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function doDeposit() {
+        const accNum = document.getElementById('dep-account').value;
+        const amount = parseFloat(document.getElementById('dep-amount').value) || 0;
+        try {
+            const txn = bank.deposit(accNum, amount);
+            if (txn.status === TransactionStatus.SUCCESS) toast('Deposit Successful', `${fmt(amount)} deposited to ${accNum}. New balance: ${fmt(txn.balanceAfter)}`);
+            else toast('Deposit Failed', txn.failureReason, 'error');
+            document.getElementById('dep-amount').value = '';
+            refreshDropdowns();
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function doWithdraw() {
+        const accNum = document.getElementById('wd-account').value;
+        const amount = parseFloat(document.getElementById('wd-amount').value) || 0;
+        try {
+            const txn = bank.withdraw(accNum, amount);
+            if (txn.status === TransactionStatus.SUCCESS) toast('Withdrawal Successful', `${fmt(amount)} withdrawn from ${accNum}. New balance: ${fmt(txn.balanceAfter)}`);
+            else toast('Withdrawal Failed', txn.failureReason, 'error');
+            document.getElementById('wd-amount').value = '';
+            refreshDropdowns();
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function doTransfer() {
+        const from = document.getElementById('tf-from').value;
+        const to = document.getElementById('tf-to').value;
+        const amount = parseFloat(document.getElementById('tf-amount').value) || 0;
+        try {
+            const txns = bank.transfer(from, to, amount);
+            if (txns[0].status === TransactionStatus.SUCCESS) toast('Transfer Successful', `${fmt(amount)} transferred from ${from} to ${to}`);
+            else toast('Transfer Failed', txns[0].failureReason, 'error');
+            document.getElementById('tf-amount').value = '';
+            refreshDropdowns();
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function closeAccount(accNum) {
+        if (!confirm(`Close account ${accNum}? Balance must be $0.00.`)) return;
+        try { bank.closeAccount(accNum); toast('Account Closed', `${accNum} has been closed.`); refreshDashboard(); }
+        catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function loadTransactions() {
+        const accNum = document.getElementById('th-account').value;
+        const wrap = document.getElementById('txn-table-wrap');
+        if (!accNum) { wrap.innerHTML = '<div class="empty-state"><p>Select an account.</p></div>'; return; }
+        const acc = bank.accounts.get(accNum);
+        if (!acc || acc.transactionHistory.length === 0) {
+            wrap.innerHTML = '<div class="empty-state"><span class="icon">📄</span><p>No transactions found.</p></div>';
+            return;
+        }
+        let html = `<table><thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Amount</th><th>Before</th><th>After</th><th>Status</th><th>Reason</th></tr></thead><tbody>`;
+        for (const txn of [...acc.transactionHistory].reverse()) {
+            const statusBadge = txn.status === TransactionStatus.SUCCESS
+                ? '<span class="badge badge-success">SUCCESS</span>'
+                : '<span class="badge badge-fail">FAILED</span>';
+            html += `<tr>
+                <td style="font-size:0.8rem;color:#64748b;">${txn.transactionId}</td>
+                <td>${formatDate(txn.timestamp)}</td>
+                <td><strong>${txn.type}</strong></td>
+                <td>${fmt(txn.amount)}</td>
+                <td>${fmt(txn.balanceBefore)}</td>
+                <td>${fmt(txn.balanceAfter)}</td>
+                <td>${statusBadge}</td>
+                <td style="color:#f87171;font-size:0.85rem;">${txn.failureReason || '—'}</td>
+            </tr>`;
+        }
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+    }
+
+    function showStatement() {
+        const accNum = document.getElementById('st-account').value;
+        const output = document.getElementById('statement-output');
+        if (!accNum) { output.innerHTML = ''; return; }
+        try {
+            output.innerHTML = `<div class="statement">${escapeHtml(bank.generateMonthlyStatement(accNum))}</div>`;
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function applyMonthlyInterest() {
+        const results = bank.applyMonthlyInterest();
+        if (results.length === 0) { toast('No Savings Accounts', 'No savings accounts to apply interest to.', 'error'); return; }
+        let msg = results.map(r => `${r.account} (${r.name}): ${fmt(r.before)} → ${fmt(r.after)} (+${fmt(r.interest)})`).join('<br>');
+        toast('Monthly Interest Applied', msg);
+        refreshDashboard();
+    }
+
+    function resetMonthlyCounters() {
+        bank.resetAllMonthlyCounters();
+        toast('Counters Reset', 'All monthly transaction and withdrawal counters have been reset.');
+        refreshDashboard();
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 1: FRAUD DETECTION (Neural Network + Anomaly Detection)
+    // ════════════════════════════════════════════════════════════════
+
+    let fraudNN = null;
+    let fraudDetectors = {};
+
+    function runFraudDetection() {
+        // Collect all successful transactions
+        const allTxns = [];
+        for (const [accNum, acc] of bank.accounts) {
+            for (const txn of acc.transactionHistory) {
+                if (txn.status === TransactionStatus.SUCCESS) {
+                    allTxns.push({ txn, accNum, accType: acc.accountType });
+                }
+            }
+        }
+
+        if (allTxns.length < 3) {
+            document.getElementById('fraud-content').innerHTML = '<div class="empty-state"><span class="icon">🔍</span><p>Need at least 3 transactions to run fraud detection.</p></div>';
+            return;
+        }
+
+        // Build anomaly detector on transaction amounts
+        const amounts = allTxns.map(t => t.txn.amount);
+        const amountDetector = new AnomalyDetector();
+        amountDetector.fit(amounts);
+        fraudDetectors.amount = amountDetector;
+
+        // Build NN training data
+        // Features: [normalizedAmount, isWithdrawal, isTransfer, hourOfDay/24, amountToBalanceRatio]
+        // Target: [0] = normal, [1] = suspicious
+        const maxAmount = Math.max(...amounts, 1);
+        const dataset = [];
+        for (const t of allTxns) {
+            const normAmt = t.txn.amount / maxAmount;
+            const isWithdraw = (t.txn.type === TransactionType.WITHDRAWAL) ? 1 : 0;
+            const isTransfer = (t.txn.type === TransactionType.TRANSFER) ? 1 : 0;
+            const hour = t.txn.timestamp.getHours() / 24;
+            const amtRatio = t.txn.balanceBefore > 0 ? Math.min(t.txn.amount / t.txn.balanceBefore, 1) : 1;
+            const anomalyScore = amountDetector.score(t.txn.amount);
+
+            // Label: suspicious if amount is anomalous OR large ratio of balance
+            const isSuspicious = anomalyScore > 0.6 || amtRatio > 0.7 ? 1 : 0;
+
+            dataset.push({
+                input: [normAmt, isWithdraw, isTransfer, hour, amtRatio],
+                target: [isSuspicious]
+            });
+        }
+
+        // Train NN
+        fraudNN = new NeuralNetwork([5, 8, 4, 1]);
+        const losses = fraudNN.train(dataset, 300, 0.5);
+        const finalLoss = losses[losses.length - 1];
+
+        // Training info display
+        let html = `<div class="ml-panel">
+            <h3>Model Training Status</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Feedforward Neural Network (Backpropagation)</span></div>
+                <div class="ti-row"><span class="ti-label">Architecture</span><span class="ti-value">5 → 8 → 4 → 1 neurons</span></div>
+                <div class="ti-row"><span class="ti-label">Training Samples</span><span class="ti-value">${dataset.length}</span></div>
+                <div class="ti-row"><span class="ti-label">Epochs</span><span class="ti-value">300</span></div>
+                <div class="ti-row"><span class="ti-label">Final Loss (MSE)</span><span class="ti-value">${finalLoss.toFixed(6)}</span></div>
+                <div class="ti-row"><span class="ti-label">Anomaly Detector</span><span class="ti-value">Z-Score (mean: ${fmt(amountDetector.mean)}, std: ${fmt(amountDetector.std)})</span></div>
+                <div class="training-bar"><div class="fill" style="width:${Math.max(5, 100 - finalLoss * 500)}%"></div></div>
+            </div>
+        </div>`;
+
+        // Analyze each transaction
+        html += `<div class="ml-panel"><h3>Transaction Risk Analysis</h3>`;
+        html += `<table><thead><tr><th>Account</th><th>ID</th><th>Type</th><th>Amount</th><th>NN Risk</th><th>Anomaly</th><th>Combined</th><th>Verdict</th></tr></thead><tbody>`;
+
+        for (const t of [...allTxns].reverse()) {
+            const normAmt = t.txn.amount / maxAmount;
+            const isWithdraw = (t.txn.type === TransactionType.WITHDRAWAL) ? 1 : 0;
+            const isTransfer = (t.txn.type === TransactionType.TRANSFER) ? 1 : 0;
+            const hour = t.txn.timestamp.getHours() / 24;
+            const amtRatio = t.txn.balanceBefore > 0 ? Math.min(t.txn.amount / t.txn.balanceBefore, 1) : 1;
+
+            const nnRisk = fraudNN.predict([normAmt, isWithdraw, isTransfer, hour, amtRatio])[0];
+            const anomScore = amountDetector.score(t.txn.amount);
+            const combined = (nnRisk * 0.6 + anomScore * 0.4);
+
+            const riskClass = combined > 0.6 ? 'risk-high' : combined > 0.3 ? 'risk-med' : 'risk-low';
+            const verdict = combined > 0.6 ? '<span class="badge badge-fail">SUSPICIOUS</span>'
+                          : combined > 0.3 ? '<span class="badge badge-warn">REVIEW</span>'
+                          : '<span class="badge badge-success">NORMAL</span>';
+
+            html += `<tr>
+                <td>${t.accNum}</td>
+                <td style="font-size:0.8rem;color:#64748b;">${t.txn.transactionId}</td>
+                <td>${t.txn.type}</td>
+                <td>${fmt(t.txn.amount)}</td>
+                <td class="${riskClass}">${(nnRisk * 100).toFixed(1)}%</td>
+                <td class="${anomScore > 0.6 ? 'risk-high' : anomScore > 0.3 ? 'risk-med' : 'risk-low'}">${(anomScore * 100).toFixed(1)}%</td>
+                <td class="${riskClass}" style="font-weight:700;">${(combined * 100).toFixed(1)}%</td>
+                <td>${verdict}</td>
+            </tr>`;
+        }
+        html += '</tbody></table></div>';
+
+        document.getElementById('fraud-training-info').innerHTML = '';
+        document.getElementById('fraud-content').innerHTML = html;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 2: SPENDING FORECAST (Linear Regression)
+    // ════════════════════════════════════════════════════════════════
+
+    function loadSpendingForecast() {
+        const accNum = document.getElementById('sf-account').value;
+        const wrap = document.getElementById('forecast-content');
+        if (!accNum || !bank.accounts.has(accNum)) {
+            wrap.innerHTML = '<div class="empty-state"><p>Select an account.</p></div>';
+            return;
+        }
+
+        const acc = bank.accounts.get(accNum);
+        const successTxns = acc.transactionHistory.filter(t => t.status === TransactionStatus.SUCCESS);
+
+        if (successTxns.length < 2) {
+            wrap.innerHTML = '<div class="empty-state"><span class="icon">📈</span><p>Need at least 2 transactions for forecasting.</p></div>';
+            return;
+        }
+
+        // Balance over time for regression
+        const balancePoints = successTxns.map((t, i) => ({ x: i, y: t.balanceAfter }));
+        const balanceReg = new LinearRegression();
+        balanceReg.fit(balancePoints.map(p => p.x), balancePoints.map(p => p.y));
+
+        // Withdrawal amounts regression
+        const withdrawals = successTxns.filter(t => t.type === TransactionType.WITHDRAWAL || t.type === TransactionType.TRANSFER);
+        const withdrawReg = new LinearRegression();
+        if (withdrawals.length >= 2) {
+            withdrawReg.fit(withdrawals.map((_, i) => i), withdrawals.map(t => t.amount));
+        }
+
+        // Deposit amounts regression
+        const deposits = successTxns.filter(t => t.type === TransactionType.DEPOSIT);
+        const depositReg = new LinearRegression();
+        if (deposits.length >= 2) {
+            depositReg.fit(deposits.map((_, i) => i), deposits.map(t => t.amount));
+        }
+
+        // Stats
+        const totalDeposits = deposits.reduce((s, t) => s + t.amount, 0);
+        const totalWithdrawals = withdrawals.reduce((s, t) => s + t.amount, 0);
+        const avgDeposit = deposits.length > 0 ? totalDeposits / deposits.length : 0;
+        const avgWithdraw = withdrawals.length > 0 ? totalWithdrawals / withdrawals.length : 0;
+
+        // Forecast next 5 transactions
+        const n = successTxns.length;
+        const forecasts = [];
+        for (let i = 1; i <= 5; i++) {
+            forecasts.push({
+                step: n + i,
+                balance: Math.max(0, balanceReg.predict(n + i - 1)),
+            });
+        }
+
+        const trend = balanceReg.slope > 10 ? 'Growing' : balanceReg.slope < -10 ? 'Declining' : 'Stable';
+        const trendColor = balanceReg.slope > 10 ? '#4ade80' : balanceReg.slope < -10 ? '#f87171' : '#fbbf24';
+
+        let html = `<div class="ml-panel"><h3>Regression Analysis</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Ordinary Least Squares (Linear Regression)</span></div>
+                <div class="ti-row"><span class="ti-label">Data Points</span><span class="ti-value">${successTxns.length} transactions</span></div>
+                <div class="ti-row"><span class="ti-label">R² Score</span><span class="ti-value">${balanceReg.r2.toFixed(4)} (${balanceReg.r2 > 0.7 ? 'Strong' : balanceReg.r2 > 0.4 ? 'Moderate' : 'Weak'} fit)</span></div>
+                <div class="ti-row"><span class="ti-label">Balance Trend</span><span class="ti-value" style="color:${trendColor}">${trend} (${balanceReg.slope >= 0 ? '+' : ''}${fmt(balanceReg.slope)}/txn)</span></div>
+                <div class="training-bar"><div class="fill" style="width:${(balanceReg.r2 * 100).toFixed(0)}%"></div></div>
+            </div>
+        </div>`;
+
+        // Balance history chart
+        const allPoints = [...balancePoints.map(p => ({ ...p, type: 'actual' })), ...forecasts.map(f => ({ x: f.step - 1, y: f.balance, type: 'forecast' }))];
+        const maxBal = Math.max(...allPoints.map(p => p.y), 1);
+        html += `<div class="ml-panel"><h3>Balance Trend &amp; Forecast</h3>
+            <div class="bar-chart">`;
+        for (const p of allPoints) {
+            const pct = (p.y / maxBal * 100).toFixed(1);
+            const color = p.type === 'forecast' ? 'background:repeating-linear-gradient(45deg,#8b5cf6,#8b5cf6 2px,#6d28d9 2px,#6d28d9 4px)' : 'background:#0ea5e9';
+            html += `<div class="bar-col">
+                <div class="bar-value">${fmt(p.y)}</div>
+                <div class="bar" style="height:${Math.max(2, pct)}%;${color}"></div>
+                <div class="bar-label">${p.type === 'forecast' ? 'F' + (p.x - n + 2) : 'T' + (p.x + 1)}</div>
+            </div>`;
+        }
+        html += `</div><p style="font-size:0.8rem;color:#64748b;">Blue = Actual &nbsp;|&nbsp; Striped Purple = Forecast</p></div>`;
+
+        // Summary stats
+        html += `<div class="ml-panel"><h3>Spending Summary</h3>
+            <div class="stat-cards">
+                <div class="stat-card"><div class="label">Avg Deposit</div><div class="value green">${fmt(avgDeposit)}</div></div>
+                <div class="stat-card"><div class="label">Avg Withdrawal</div><div class="value red">${fmt(avgWithdraw)}</div></div>
+                <div class="stat-card"><div class="label">Net Flow</div><div class="value ${totalDeposits - totalWithdrawals >= 0 ? 'green' : 'red'}">${fmt(totalDeposits - totalWithdrawals)}</div></div>
+                <div class="stat-card"><div class="label">Projected Balance</div><div class="value purple">${fmt(Math.max(0, forecasts[4].balance))}</div></div>
+            </div>
+        </div>`;
+
+        wrap.innerHTML = html;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 3: ACCOUNT HEALTH SCORE (Multi-Factor Analysis)
+    // ════════════════════════════════════════════════════════════════
+
+    function runAccountHealth() {
+        const wrap = document.getElementById('health-content');
+        if (bank.accounts.size === 0) {
+            wrap.innerHTML = '<div class="empty-state"><span class="icon">💊</span><p>No accounts to analyze.</p></div>';
+            return;
+        }
+
+        let html = `<div class="ml-panel">
+            <h3>Health Scoring Model</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Weighted Multi-Factor Scoring (5 factors)</span></div>
+                <div class="ti-row"><span class="ti-label">Factors</span><span class="ti-value">Balance Stability, Activity Level, Success Rate, Growth Trend, Fee Efficiency</span></div>
+                <div class="ti-row"><span class="ti-label">Accounts Analyzed</span><span class="ti-value">${bank.accounts.size}</span></div>
+            </div>
+        </div>`;
+
+        for (const [accNum, acc] of bank.accounts) {
+            const txns = acc.transactionHistory;
+            const successTxns = txns.filter(t => t.status === TransactionStatus.SUCCESS);
+            const failedTxns = txns.filter(t => t.status === TransactionStatus.FAILED);
+
+            // Factor 1: Balance Stability (higher balance relative to type = better)
+            let balanceScore;
+            if (acc.accountType === AccountType.SAVINGS) {
+                balanceScore = Math.min(1, acc.balance / 5000); // $5k = perfect for savings
+            } else {
+                balanceScore = Math.min(1, acc.balance / 3000); // $3k = perfect for checking
+            }
+
+            // Factor 2: Activity Level (some activity is good, too little is bad)
+            const activityScore = successTxns.length === 0 ? 0.2 : Math.min(1, successTxns.length / 10);
+
+            // Factor 3: Success Rate
+            const successRate = txns.length > 0 ? successTxns.length / txns.length : 1;
+
+            // Factor 4: Growth Trend (is balance growing?)
+            let growthScore = 0.5;
+            if (successTxns.length >= 2) {
+                const reg = new LinearRegression();
+                reg.fit(successTxns.map((_, i) => i), successTxns.map(t => t.balanceAfter));
+                growthScore = reg.slope > 50 ? 1 : reg.slope > 0 ? 0.7 : reg.slope > -50 ? 0.4 : 0.1;
+            }
+
+            // Factor 5: Fee Efficiency (fewer fees = better)
+            const feeScore = acc.accountType === AccountType.CHECKING
+                ? (acc.monthlyTransactionCount <= 10 ? 1 : Math.max(0, 1 - (acc.monthlyTransactionCount - 10) * 0.1))
+                : (acc.monthlyWithdrawalCount <= 3 ? 1 : Math.max(0, 1 - (acc.monthlyWithdrawalCount - 3) * 0.2));
+
+            // Weighted composite
+            const healthScore = (
+                balanceScore * 0.25 +
+                activityScore * 0.20 +
+                successRate * 0.20 +
+                growthScore * 0.20 +
+                feeScore * 0.15
+            ) * 100;
+
+            const healthLabel = healthScore >= 80 ? 'Excellent' : healthScore >= 60 ? 'Good' : healthScore >= 40 ? 'Fair' : 'Poor';
+            const healthClass = healthScore >= 80 ? 'health-excellent' : healthScore >= 60 ? 'health-good' : healthScore >= 40 ? 'health-fair' : 'health-poor';
+            const healthColor = healthScore >= 80 ? '#4ade80' : healthScore >= 60 ? '#38bdf8' : healthScore >= 40 ? '#fbbf24' : '#f87171';
+
+            html += `<div class="ml-panel">
+                <h3>${acc.customerName} — ${accNum}
+                    <span style="float:right;font-size:1.3rem;font-weight:700;color:${healthColor}">${healthScore.toFixed(0)}/100 ${healthLabel}</span>
+                </h3>
+                <div class="health-meter ${healthClass}"><div class="fill" style="width:${healthScore}%"></div></div>
+                <div class="gauge-wrap" style="margin-top:16px;">
+                    <div class="gauge">
+                        <div class="gauge-circle gauge-${balanceScore > 0.6 ? 'low' : balanceScore > 0.3 ? 'med' : 'high'}" style="--pct:${(balanceScore*100).toFixed(0)}%">
+                            <span>${(balanceScore*100).toFixed(0)}</span>
+                        </div>
+                        <div class="gauge-label">Balance</div>
+                        <div class="gauge-detail">${fmt(acc.balance)}</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle gauge-${activityScore > 0.6 ? 'low' : activityScore > 0.3 ? 'med' : 'high'}" style="--pct:${(activityScore*100).toFixed(0)}%">
+                            <span>${(activityScore*100).toFixed(0)}</span>
+                        </div>
+                        <div class="gauge-label">Activity</div>
+                        <div class="gauge-detail">${successTxns.length} txns</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle gauge-${successRate > 0.8 ? 'low' : successRate > 0.5 ? 'med' : 'high'}" style="--pct:${(successRate*100).toFixed(0)}%">
+                            <span>${(successRate*100).toFixed(0)}</span>
+                        </div>
+                        <div class="gauge-label">Success Rate</div>
+                        <div class="gauge-detail">${failedTxns.length} failed</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle gauge-${growthScore > 0.6 ? 'low' : growthScore > 0.3 ? 'med' : 'high'}" style="--pct:${(growthScore*100).toFixed(0)}%">
+                            <span>${(growthScore*100).toFixed(0)}</span>
+                        </div>
+                        <div class="gauge-label">Growth</div>
+                        <div class="gauge-detail">${growthScore > 0.6 ? 'Positive' : growthScore > 0.3 ? 'Stable' : 'Declining'}</div>
+                    </div>
+                    <div class="gauge">
+                        <div class="gauge-circle gauge-${feeScore > 0.6 ? 'low' : feeScore > 0.3 ? 'med' : 'high'}" style="--pct:${(feeScore*100).toFixed(0)}%">
+                            <span>${(feeScore*100).toFixed(0)}</span>
+                        </div>
+                        <div class="gauge-label">Fee Efficiency</div>
+                        <div class="gauge-detail">${acc.accountType === AccountType.CHECKING ? acc.monthlyTransactionCount + '/10 free' : acc.monthlyWithdrawalCount + '/5 withdrawals'}</div>
+                    </div>
+                </div>
+            </div>`;
+        }
+
+        wrap.innerHTML = html;
+    }
+
+    // ── Init ──
+    refreshDashboard();
+    </script>
+</body>
+</html>

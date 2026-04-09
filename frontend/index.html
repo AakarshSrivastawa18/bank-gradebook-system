@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Dashboard</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #38bdf8, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 12px;
+        }
+
+        .hero p {
+            font-size: 1.15rem;
+            color: #94a3b8;
+        }
+
+        .cards {
+            display: flex;
+            gap: 40px;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 0 20px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 16px;
+            width: 380px;
+            padding: 40px 32px;
+            text-align: center;
+            transition: transform 0.25s, box-shadow 0.25s, border-color 0.25s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 4px;
+            border-radius: 16px 16px 0 0;
+        }
+
+        .card.bank::before { background: linear-gradient(90deg, #38bdf8, #0ea5e9); }
+        .card.gradebook::before { background: linear-gradient(90deg, #a78bfa, #c084fc); }
+
+        .card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .card.bank:hover { border-color: #38bdf8; }
+        .card.gradebook:hover { border-color: #a78bfa; }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 20px;
+            display: block;
+        }
+
+        .card h2 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            color: #94a3b8;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .card .features {
+            text-align: left;
+            display: inline-block;
+        }
+
+        .card .features li {
+            color: #cbd5e1;
+            font-size: 0.88rem;
+            margin-bottom: 6px;
+            list-style: none;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .card.bank .features li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            color: #38bdf8;
+            font-weight: 700;
+        }
+
+        .card.gradebook .features li::before {
+            content: '\2713';
+            position: absolute;
+            left: 0;
+            color: #a78bfa;
+            font-weight: 700;
+        }
+
+        .card .btn {
+            display: inline-block;
+            margin-top: 24px;
+            padding: 10px 28px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            transition: opacity 0.2s;
+        }
+
+        .card.bank .btn { background: #0ea5e9; color: #fff; }
+        .card.gradebook .btn { background: #8b5cf6; color: #fff; }
+
+        .card:hover .btn { opacity: 0.9; }
+
+        footer {
+            margin-top: 60px;
+            color: #475569;
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="hero">
+        <h1>Java Projects Dashboard</h1>
+        <p>Select a project to launch its interactive frontend</p>
+    </div>
+
+    <div class="cards">
+        <a href="bank.html" class="card bank">
+            <span class="card-icon">🏦</span>
+            <h2>Bank Account Management</h2>
+            <p>Full-featured banking system with checking &amp; savings accounts, transaction processing, and monthly statements.</p>
+            <ul class="features">
+                <li>Open checking &amp; savings accounts</li>
+                <li>Deposits, withdrawals &amp; transfers</li>
+                <li>Transaction fees &amp; interest</li>
+                <li>Monthly statements &amp; history</li>
+            </ul>
+            <span class="btn">Launch App &rarr;</span>
+        </a>
+
+        <a href="gradebook.html" class="card gradebook">
+            <span class="card-icon">📚</span>
+            <h2>Student Gradebook</h2>
+            <p>Academic grading system with weighted categories, GPA calculation, and formatted transcripts.</p>
+            <ul class="features">
+                <li>Manage students &amp; courses</li>
+                <li>Add weighted assignments</li>
+                <li>Auto-calculated grades &amp; GPA</li>
+                <li>Generate full transcripts</li>
+            </ul>
+            <span class="btn">Launch App &rarr;</span>
+        </a>
+    </div>
+
+    <footer>Built with HTML, CSS &amp; JavaScript &mdash; mirroring Java business logic</footer>
+</body>
+</html>

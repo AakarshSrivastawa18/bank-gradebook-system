@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Gradebook System</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+
+        .topbar {
+            background: #1e293b;
+            border-bottom: 1px solid #334155;
+            padding: 14px 32px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .topbar .logo { font-size: 1.25rem; font-weight: 700; color: #a78bfa; }
+        .topbar .back { color: #94a3b8; text-decoration: none; font-size: 0.9rem; }
+        .topbar .back:hover { color: #e2e8f0; }
+
+        .app { display: flex; min-height: calc(100vh - 53px); }
+
+        .sidebar {
+            width: 260px;
+            background: #1e293b;
+            border-right: 1px solid #334155;
+            padding: 24px 0;
+            flex-shrink: 0;
+        }
+        .sidebar h3 { padding: 0 20px; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; margin-bottom: 12px; }
+        .sidebar button { display: block; width: 100%; text-align: left; padding: 10px 20px; background: none; border: none; color: #cbd5e1; font-size: 0.92rem; cursor: pointer; transition: background 0.15s, color 0.15s; }
+        .sidebar button:hover { background: #334155; color: #fff; }
+        .sidebar button.active { background: #8b5cf6; color: #fff; font-weight: 600; }
+        .sidebar .divider { height: 1px; background: #334155; margin: 16px 0; }
+
+        .main { flex: 1; padding: 32px 40px; overflow-y: auto; }
+        .main h2 { font-size: 1.5rem; font-weight: 700; margin-bottom: 24px; color: #f1f5f9; }
+
+        .stat-cards { display: flex; gap: 20px; margin-bottom: 32px; flex-wrap: wrap; }
+        .stat-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px 24px; min-width: 180px; flex: 1; }
+        .stat-card .label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .stat-card .value { font-size: 1.8rem; font-weight: 700; margin-top: 6px; }
+        .stat-card .value.purple { color: #a78bfa; }
+        .stat-card .value.blue { color: #38bdf8; }
+        .stat-card .value.green { color: #4ade80; }
+        .stat-card .value.amber { color: #fbbf24; }
+        .stat-card .value.red { color: #f87171; }
+
+        .form-group { margin-bottom: 18px; }
+        .form-group label { display: block; font-size: 0.85rem; color: #94a3b8; margin-bottom: 6px; }
+        .form-group input, .form-group select { width: 100%; max-width: 400px; padding: 10px 14px; background: #1e293b; border: 1px solid #334155; border-radius: 8px; color: #e2e8f0; font-size: 0.95rem; outline: none; transition: border-color 0.2s; }
+        .form-group input:focus, .form-group select:focus { border-color: #a78bfa; }
+
+        .btn { display: inline-block; padding: 10px 24px; border: none; border-radius: 8px; font-size: 0.92rem; font-weight: 600; cursor: pointer; transition: opacity 0.2s; }
+        .btn:hover { opacity: 0.85; }
+        .btn-primary { background: #8b5cf6; color: #fff; }
+        .btn-success { background: #22c55e; color: #fff; }
+        .btn-blue { background: #0ea5e9; color: #fff; }
+        .btn-amber { background: #f59e0b; color: #000; }
+        .btn + .btn { margin-left: 10px; }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 16px; }
+        th, td { padding: 12px 16px; text-align: left; border-bottom: 1px solid #1e293b; font-size: 0.9rem; }
+        th { background: #1e293b; color: #94a3b8; font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.5px; }
+        tr:hover td { background: #1e293b44; }
+
+        .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.78rem; font-weight: 600; }
+        .badge-a { background: #16a34a22; color: #4ade80; }
+        .badge-b { background: #0ea5e922; color: #38bdf8; }
+        .badge-c { background: #f59e0b22; color: #fbbf24; }
+        .badge-d { background: #f9731622; color: #fb923c; }
+        .badge-f { background: #dc262622; color: #f87171; }
+        .badge-hw { background: #0ea5e922; color: #38bdf8; }
+        .badge-quiz { background: #8b5cf622; color: #a78bfa; }
+        .badge-mid { background: #f59e0b22; color: #fbbf24; }
+        .badge-final { background: #22c55e22; color: #4ade80; }
+        .badge-safe { background: #16a34a22; color: #4ade80; }
+        .badge-risk { background: #dc262622; color: #f87171; }
+        .badge-warn { background: #f59e0b22; color: #fbbf24; }
+
+        .toast-container { position: fixed; top: 20px; right: 20px; z-index: 1000; }
+        .toast { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 14px 20px; margin-bottom: 10px; min-width: 300px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); animation: slideIn 0.3s ease; }
+        .toast.success { border-left: 4px solid #22c55e; }
+        .toast.error { border-left: 4px solid #ef4444; }
+        .toast .toast-title { font-weight: 600; font-size: 0.9rem; }
+        .toast .toast-msg { font-size: 0.83rem; color: #94a3b8; margin-top: 4px; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        .section { display: none; }
+        .section.active { display: block; }
+
+        .transcript { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px 28px; font-family: 'Courier New', monospace; font-size: 0.88rem; white-space: pre-wrap; line-height: 1.6; color: #cbd5e1; max-width: 750px; }
+
+        .empty-state { text-align: center; padding: 60px 20px; color: #64748b; }
+        .empty-state .icon { font-size: 3rem; margin-bottom: 16px; display: block; }
+
+        .grade-bar-wrap { background: #334155; border-radius: 6px; height: 10px; width: 120px; display: inline-block; vertical-align: middle; margin-right: 8px; }
+        .grade-bar { height: 100%; border-radius: 6px; transition: width 0.4s; }
+        .grade-bar.a { background: #4ade80; }
+        .grade-bar.b { background: #38bdf8; }
+        .grade-bar.c { background: #fbbf24; }
+        .grade-bar.d { background: #fb923c; }
+        .grade-bar.f { background: #f87171; }
+
+        .student-cards { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+        .student-card { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 20px 24px; min-width: 260px; flex: 1; max-width: 350px; cursor: pointer; transition: border-color 0.2s, transform 0.2s; }
+        .student-card:hover { border-color: #a78bfa; transform: translateY(-2px); }
+        .student-card .s-name { font-size: 1.1rem; font-weight: 600; margin-bottom: 4px; }
+        .student-card .s-id { font-size: 0.82rem; color: #64748b; }
+        .student-card .s-courses { font-size: 0.88rem; color: #94a3b8; margin-top: 8px; }
+        .student-card .s-gpa { font-size: 1.4rem; font-weight: 700; color: #a78bfa; margin-top: 8px; }
+
+        .actions-cell button { padding: 5px 12px; font-size: 0.8rem; border-radius: 6px; border: none; cursor: pointer; margin-right: 4px; font-weight: 600; transition: opacity 0.15s; }
+        .actions-cell button:hover { opacity: 0.8; }
+        .actions-cell .act-view { background: #8b5cf6; color: #fff; }
+        .actions-cell .act-add { background: #22c55e; color: #fff; }
+        .actions-cell .act-transcript { background: #0ea5e9; color: #fff; }
+
+        .course-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .course-panel h3 { font-size: 1.1rem; margin-bottom: 16px; color: #f1f5f9; }
+        .cat-summary { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 16px; }
+        .cat-item { background: #0f172a; border-radius: 8px; padding: 12px 16px; flex: 1; min-width: 150px; }
+        .cat-item .cat-name { font-size: 0.78rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .cat-item .cat-avg { font-size: 1.2rem; font-weight: 700; margin-top: 4px; }
+        .cat-item .cat-weight { font-size: 0.75rem; color: #475569; margin-top: 2px; }
+
+        /* ════════════ ML STYLES ════════════ */
+        .ml-panel { background: #1e293b; border: 1px solid #334155; border-radius: 12px; padding: 24px; margin-bottom: 20px; }
+        .ml-panel h3 { font-size: 1.1rem; margin-bottom: 16px; color: #f1f5f9; }
+
+        .training-info { background: #0f172a; border-radius: 8px; padding: 16px; margin-bottom: 16px; font-size: 0.85rem; }
+        .training-info .ti-row { display: flex; justify-content: space-between; padding: 4px 0; }
+        .training-info .ti-label { color: #64748b; }
+        .training-info .ti-value { color: #e2e8f0; font-weight: 600; }
+        .training-bar { height: 6px; background: #334155; border-radius: 3px; margin-top: 8px; overflow: hidden; }
+        .training-bar .fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, #8b5cf6, #a78bfa); transition: width 0.5s; }
+
+        .ml-tag { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 0.7rem; font-weight: 700; letter-spacing: 0.5px; background: #8b5cf622; color: #a78bfa; margin-left: 8px; vertical-align: middle; }
+
+        .gauge-wrap { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px; }
+        .gauge { background: #0f172a; border-radius: 12px; padding: 20px; min-width: 160px; text-align: center; flex: 1; }
+        .gauge-circle { width: 100px; height: 100px; border-radius: 50%; margin: 0 auto 12px; display: flex; align-items: center; justify-content: center; font-size: 1.4rem; font-weight: 700; position: relative; }
+        .gauge-circle::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #0f172a; }
+        .gauge-circle span { position: relative; z-index: 1; }
+        .gauge-label { font-size: 0.8rem; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+        .gauge-detail { font-size: 0.82rem; color: #94a3b8; margin-top: 4px; }
+        .gauge-low { background: conic-gradient(#4ade80 var(--pct), #334155 0); }
+        .gauge-med { background: conic-gradient(#fbbf24 var(--pct), #334155 0); }
+        .gauge-high { background: conic-gradient(#f87171 var(--pct), #334155 0); }
+
+        .risk-low { color: #4ade80; }
+        .risk-med { color: #fbbf24; }
+        .risk-high { color: #f87171; }
+
+        .bar-chart { display: flex; align-items: flex-end; gap: 8px; height: 180px; margin: 20px 0; padding: 0 4px; }
+        .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; height: 100%; }
+        .bar-col .bar { width: 100%; max-width: 50px; border-radius: 4px 4px 0 0; transition: height 0.4s; min-height: 2px; }
+        .bar-col .bar-label { font-size: 0.7rem; color: #64748b; margin-top: 6px; text-align: center; }
+        .bar-col .bar-value { font-size: 0.72rem; color: #cbd5e1; margin-bottom: 4px; }
+
+        .health-meter { height: 12px; background: #334155; border-radius: 6px; overflow: hidden; margin: 8px 0; }
+        .health-meter .fill { height: 100%; border-radius: 6px; transition: width 0.5s; }
+        .health-excellent .fill { background: linear-gradient(90deg, #22c55e, #4ade80); }
+        .health-good .fill { background: linear-gradient(90deg, #0ea5e9, #38bdf8); }
+        .health-fair .fill { background: linear-gradient(90deg, #f59e0b, #fbbf24); }
+        .health-poor .fill { background: linear-gradient(90deg, #ef4444, #f87171); }
+
+        .rec-card { background: #0f172a; border-radius: 8px; padding: 16px; margin-bottom: 12px; border-left: 4px solid; }
+        .rec-card.priority-high { border-color: #ef4444; }
+        .rec-card.priority-med { border-color: #f59e0b; }
+        .rec-card.priority-low { border-color: #22c55e; }
+        .rec-card .rec-title { font-weight: 600; font-size: 0.95rem; margin-bottom: 4px; }
+        .rec-card .rec-desc { font-size: 0.85rem; color: #94a3b8; }
+        .rec-card .rec-meta { font-size: 0.78rem; color: #64748b; margin-top: 6px; }
+    </style>
+</head>
+<body>
+    <div class="topbar">
+        <span class="logo">📚 Student Gradebook System</span>
+        <a href="index.html" class="back">&larr; Back to Dashboard</a>
+    </div>
+
+    <div class="app">
+        <div class="sidebar">
+            <h3>Navigation</h3>
+            <button class="active" onclick="showSection('dashboard')">Dashboard</button>
+            <button onclick="showSection('add-student')">Add Student</button>
+            <button onclick="showSection('enroll')">Enroll in Course</button>
+            <button onclick="showSection('add-assignment')">Add Assignment</button>
+            <div class="divider"></div>
+            <h3>Reports</h3>
+            <button onclick="showSection('grades')">View Grades</button>
+            <button onclick="showSection('transcript')">Transcript</button>
+            <div class="divider"></div>
+            <h3>ML Analytics</h3>
+            <button onclick="showSection('grade-predictor')">Grade Predictor</button>
+            <button onclick="showSection('at-risk')">At-Risk Detection</button>
+            <button onclick="showSection('study-planner')">Study Planner</button>
+        </div>
+
+        <div class="main">
+            <!-- DASHBOARD -->
+            <div id="sec-dashboard" class="section active">
+                <h2>Dashboard</h2>
+                <div class="stat-cards" id="stat-cards"></div>
+                <h3 style="margin-bottom: 12px; color: #94a3b8; font-size: 0.9rem;">Students</h3>
+                <div id="student-cards-wrap"></div>
+            </div>
+
+            <!-- ADD STUDENT -->
+            <div id="sec-add-student" class="section">
+                <h2>Add New Student</h2>
+                <div class="form-group"><label>Student ID</label><input type="text" id="as-id" placeholder="e.g. S001"></div>
+                <div class="form-group"><label>Student Name</label><input type="text" id="as-name" placeholder="e.g. Jane Doe"></div>
+                <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+            </div>
+
+            <!-- ENROLL -->
+            <div id="sec-enroll" class="section">
+                <h2>Enroll in Course</h2>
+                <div class="form-group"><label>Student</label><select id="en-student"></select></div>
+                <div class="form-group"><label>Course Name</label><input type="text" id="en-course" placeholder="e.g. Computer Science 101"></div>
+                <div class="form-group"><label>Credit Hours</label><input type="number" id="en-credits" placeholder="3" min="1" max="6" value="3"></div>
+                <button class="btn btn-success" onclick="enrollCourse()">Enroll</button>
+            </div>
+
+            <!-- ADD ASSIGNMENT -->
+            <div id="sec-add-assignment" class="section">
+                <h2>Add Assignment</h2>
+                <div class="form-group"><label>Student</label><select id="aa-student" onchange="loadCoursesForAssignment()"></select></div>
+                <div class="form-group"><label>Course</label><select id="aa-course"></select></div>
+                <div class="form-group"><label>Assignment Name</label><input type="text" id="aa-name" placeholder="e.g. Homework 1"></div>
+                <div class="form-group"><label>Category</label>
+                    <select id="aa-category">
+                        <option value="HOMEWORK">Homework (20%)</option>
+                        <option value="QUIZZES">Quizzes (20%)</option>
+                        <option value="MIDTERM">Midterm (25%)</option>
+                        <option value="FINAL_EXAM">Final Exam (35%)</option>
+                    </select>
+                </div>
+                <div class="form-group"><label>Points Earned</label><input type="number" id="aa-earned" placeholder="85" min="0" step="0.1"></div>
+                <div class="form-group"><label>Points Possible</label><input type="number" id="aa-possible" placeholder="100" min="0.1" step="0.1"></div>
+                <button class="btn btn-primary" onclick="addAssignment()">Add Assignment</button>
+            </div>
+
+            <!-- VIEW GRADES -->
+            <div id="sec-grades" class="section">
+                <h2>View Grades</h2>
+                <div class="form-group"><label>Student</label><select id="gr-student" onchange="loadGrades()"></select></div>
+                <div id="grades-content"></div>
+            </div>
+
+            <!-- TRANSCRIPT -->
+            <div id="sec-transcript" class="section">
+                <h2>Generate Transcript</h2>
+                <div class="form-group"><label>Student</label><select id="tr-student"></select></div>
+                <button class="btn btn-blue" onclick="showTranscript()" style="margin-bottom:20px;">Generate Transcript</button>
+                <div id="transcript-output"></div>
+            </div>
+
+            <!-- ══════ ML: GRADE PREDICTOR ══════ -->
+            <div id="sec-grade-predictor" class="section">
+                <h2>Grade Predictor <span class="ml-tag">Neural Network</span></h2>
+                <div id="predictor-content"></div>
+            </div>
+
+            <!-- ══════ ML: AT-RISK DETECTION ══════ -->
+            <div id="sec-at-risk" class="section">
+                <h2>At-Risk Student Detection <span class="ml-tag">Classification Model</span></h2>
+                <div id="risk-content"></div>
+            </div>
+
+            <!-- ══════ ML: STUDY PLANNER ══════ -->
+            <div id="sec-study-planner" class="section">
+                <h2>AI Study Planner <span class="ml-tag">Multi-Factor Analysis</span></h2>
+                <div class="form-group"><label>Student</label><select id="sp-student" onchange="loadStudyPlan()"></select></div>
+                <div id="planner-content"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toasts"></div>
+
+    <script>
+    // ════════════════════════════════════════════════════════════════
+    // Business Logic — mirrors the Java models and service exactly
+    // ════════════════════════════════════════════════════════════════
+
+    const GradingCategory = {
+        HOMEWORK:   { name: 'HOMEWORK',   weight: 20, label: 'Homework' },
+        QUIZZES:    { name: 'QUIZZES',    weight: 20, label: 'Quizzes' },
+        MIDTERM:    { name: 'MIDTERM',    weight: 25, label: 'Midterm' },
+        FINAL_EXAM: { name: 'FINAL_EXAM', weight: 35, label: 'Final Exam' },
+    };
+    const CATEGORIES = [GradingCategory.HOMEWORK, GradingCategory.QUIZZES, GradingCategory.MIDTERM, GradingCategory.FINAL_EXAM];
+
+    class Assignment {
+        constructor(name, pointsEarned, pointsPossible, category) {
+            if (pointsPossible <= 0) throw new Error('Points possible must be greater than zero.');
+            if (pointsEarned < 0) throw new Error('Points earned cannot be negative.');
+            this.name = name;
+            this.pointsEarned = pointsEarned;
+            this.pointsPossible = pointsPossible;
+            this.category = category;
+        }
+        getPercentageScore() { return (this.pointsEarned / this.pointsPossible) * 100.0; }
+    }
+
+    class Course {
+        constructor(courseName, creditHours) {
+            this.courseName = courseName;
+            this.creditHours = creditHours;
+            this.assignments = [];
+            this.categoryWeights = { HOMEWORK: 20.0, QUIZZES: 20.0, MIDTERM: 25.0, FINAL_EXAM: 35.0 };
+        }
+        getCategoryAverage(categoryName) {
+            const catAssignments = this.assignments.filter(a => a.category === categoryName);
+            if (catAssignments.length === 0) return -1;
+            return catAssignments.reduce((sum, a) => sum + a.getPercentageScore(), 0) / catAssignments.length;
+        }
+        calculateCourseGrade() {
+            let weightedSum = 0, totalActiveWeight = 0;
+            for (const catName of Object.keys(this.categoryWeights)) {
+                const weight = this.categoryWeights[catName];
+                const avg = this.getCategoryAverage(catName);
+                if (avg >= 0) { weightedSum += avg * weight; totalActiveWeight += weight; }
+            }
+            if (totalActiveWeight === 0) return 0;
+            return weightedSum / totalActiveWeight * 100.0 / 100.0;
+        }
+        static getLetterGrade(grade) {
+            if (grade >= 90) return 'A'; if (grade >= 80) return 'B'; if (grade >= 70) return 'C'; if (grade >= 60) return 'D'; return 'F';
+        }
+        static getGpaPoints(letter) {
+            return { A: 4.0, B: 3.0, C: 2.0, D: 1.0 }[letter] || 0.0;
+        }
+    }
+
+    class Student {
+        constructor(studentId, name) { this.studentId = studentId; this.name = name; this.courses = []; }
+        enrollInCourse(course) { this.courses.push(course); }
+        getCourse(courseName) { return this.courses.find(c => c.courseName.toLowerCase() === courseName.toLowerCase()) || null; }
+    }
+
+    class GradeBook {
+        constructor() { this.students = new Map(); }
+        addStudent(studentId, name) {
+            if (this.students.has(studentId)) throw new Error(`Student with ID ${studentId} already exists.`);
+            this.students.set(studentId, new Student(studentId, name));
+        }
+        enrollInCourse(studentId, courseName, creditHours) {
+            const student = this.getStudent(studentId);
+            if (student.getCourse(courseName)) throw new Error(`${student.name} is already enrolled in ${courseName}`);
+            student.enrollInCourse(new Course(courseName, creditHours));
+        }
+        addAssignment(studentId, courseName, assignment) {
+            const student = this.getStudent(studentId);
+            const course = student.getCourse(courseName);
+            if (!course) throw new Error(`${student.name} is not enrolled in ${courseName}`);
+            course.assignments.push(assignment);
+        }
+        getCategoryAverage(studentId, courseName, category) {
+            const student = this.getStudent(studentId);
+            const course = student.getCourse(courseName);
+            if (!course) throw new Error(`Not enrolled in ${courseName}`);
+            const avg = course.getCategoryAverage(category);
+            return avg < 0 ? 0 : avg;
+        }
+        getCourseGrade(studentId, courseName) {
+            const student = this.getStudent(studentId);
+            const course = student.getCourse(courseName);
+            if (!course) return 'N/A';
+            const grade = course.calculateCourseGrade();
+            return { numeric: grade, letter: Course.getLetterGrade(grade) };
+        }
+        calculateGPA(studentId) {
+            const student = this.getStudent(studentId);
+            let totalQP = 0, totalCr = 0;
+            for (const course of student.courses) {
+                const grade = course.calculateCourseGrade();
+                totalQP += Course.getGpaPoints(Course.getLetterGrade(grade)) * course.creditHours;
+                totalCr += course.creditHours;
+            }
+            return totalCr === 0 ? 0.0 : totalQP / totalCr;
+        }
+        generateTranscript(studentId) {
+            const student = this.getStudent(studentId);
+            const line = '='.repeat(70), thin = '-'.repeat(70);
+            let s = '\n' + line + '\n  TRANSCRIPT -- ' + student.name + ' (ID: ' + student.studentId + ')\n' + line + '\n\n';
+            for (const course of student.courses) {
+                s += `  Course : ${course.courseName} (${course.creditHours} credit hours)\n  ${thin}\n`;
+                for (const cat of CATEGORIES) {
+                    const avg = course.getCategoryAverage(cat.name);
+                    s += `    ${cat.label.padEnd(12)} (weight ${String(cat.weight).padStart(2)}%): ${avg < 0 ? 'N/A (no assignments)' : avg.toFixed(2) + '%'}\n`;
+                }
+                const g = course.calculateCourseGrade(), l = Course.getLetterGrade(g);
+                s += `\n    Course Grade : ${g.toFixed(2)}% (${l}) -- GPA Points: ${Course.getGpaPoints(l).toFixed(1)}\n\n`;
+            }
+            s += thin + '\n  Cumulative GPA : ' + this.calculateGPA(studentId).toFixed(2) + '\n' + line + '\n';
+            return s;
+        }
+        getStudent(studentId) {
+            const s = this.students.get(studentId);
+            if (!s) throw new Error(`Student with ID ${studentId} not found.`);
+            return s;
+        }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML ENGINE — Vanilla JS implementations
+    // ════════════════════════════════════════════════════════════════
+
+    class NeuralNetwork {
+        constructor(layerSizes) {
+            this.layers = layerSizes;
+            this.weights = [];
+            this.biases = [];
+            for (let i = 0; i < layerSizes.length - 1; i++) {
+                const scale = Math.sqrt(2.0 / layerSizes[i]);
+                this.weights.push(Array.from({ length: layerSizes[i] }, () =>
+                    Array.from({ length: layerSizes[i + 1] }, () => (Math.random() - 0.5) * 2 * scale)));
+                this.biases.push(new Array(layerSizes[i + 1]).fill(0).map(() => (Math.random() - 0.5) * 0.5));
+            }
+            this.trainLoss = [];
+        }
+        _sigmoid(x) { return 1 / (1 + Math.exp(-Math.max(-500, Math.min(500, x)))); }
+        _sigmoidDeriv(sx) { return sx * (1 - sx); }
+
+        forward(input) {
+            let activations = [input], current = input;
+            for (let l = 0; l < this.weights.length; l++) {
+                const next = new Array(this.biases[l].length);
+                for (let j = 0; j < next.length; j++) {
+                    let sum = this.biases[l][j];
+                    for (let i = 0; i < current.length; i++) sum += current[i] * this.weights[l][i][j];
+                    next[j] = this._sigmoid(sum);
+                }
+                activations.push(next);
+                current = next;
+            }
+            this._activations = activations;
+            return current;
+        }
+
+        _trainSample(input, target, lr) {
+            const output = this.forward(input);
+            const L = this.weights.length;
+            const deltas = new Array(L);
+            deltas[L - 1] = output.map((o, i) => (target[i] - o) * this._sigmoidDeriv(o));
+            for (let l = L - 2; l >= 0; l--) {
+                deltas[l] = new Array(this.biases[l].length);
+                for (let i = 0; i < deltas[l].length; i++) {
+                    let error = 0;
+                    for (let j = 0; j < deltas[l + 1].length; j++) error += deltas[l + 1][j] * this.weights[l + 1][i][j];
+                    deltas[l][i] = error * this._sigmoidDeriv(this._activations[l + 1][i]);
+                }
+            }
+            for (let l = 0; l < L; l++) {
+                for (let i = 0; i < this._activations[l].length; i++)
+                    for (let j = 0; j < deltas[l].length; j++)
+                        this.weights[l][i][j] += lr * deltas[l][j] * this._activations[l][i];
+                for (let j = 0; j < this.biases[l].length; j++) this.biases[l][j] += lr * deltas[l][j];
+            }
+            return target.reduce((s, t, i) => s + (t - output[i]) ** 2, 0) / target.length;
+        }
+
+        train(dataset, epochs = 500, lr = 0.3) {
+            this.trainLoss = [];
+            for (let e = 0; e < epochs; e++) {
+                let loss = 0;
+                for (const { input, target } of dataset) loss += this._trainSample(input, target, lr);
+                this.trainLoss.push(loss / dataset.length);
+            }
+            return this.trainLoss;
+        }
+        predict(input) { return this.forward(input); }
+    }
+
+    class LinearRegression {
+        constructor() { this.slope = 0; this.intercept = 0; this.r2 = 0; }
+        fit(X, y) {
+            const n = X.length;
+            if (n < 2) { this.slope = 0; this.intercept = n === 1 ? y[0] : 0; this.r2 = 0; return; }
+            let sx = 0, sy = 0, sxy = 0, sx2 = 0;
+            for (let i = 0; i < n; i++) { sx += X[i]; sy += y[i]; sxy += X[i] * y[i]; sx2 += X[i] * X[i]; }
+            const d = n * sx2 - sx * sx;
+            this.slope = d === 0 ? 0 : (n * sxy - sx * sy) / d;
+            this.intercept = (sy - this.slope * sx) / n;
+            const ym = sy / n;
+            let ssRes = 0, ssTot = 0;
+            for (let i = 0; i < n; i++) { ssRes += (y[i] - this.predict(X[i])) ** 2; ssTot += (y[i] - ym) ** 2; }
+            this.r2 = ssTot === 0 ? 0 : Math.max(0, 1 - ssRes / ssTot);
+        }
+        predict(x) { return this.slope * x + this.intercept; }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // UI Controller
+    // ════════════════════════════════════════════════════════════════
+
+    const gradebook = new GradeBook();
+
+    (function seedDemo() {
+        gradebook.addStudent('S001', 'Aakarsh Srivastava');
+        gradebook.addStudent('S002', 'Amit Patel');
+        gradebook.addStudent('S003', 'Mona Rai');
+
+        gradebook.enrollInCourse('S001', 'Computer Science 101', 4);
+        gradebook.enrollInCourse('S001', 'Mathematics 201', 3);
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('HW 1', 85, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('HW 2', 92, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('Quiz 1', 18, 20, 'QUIZZES'));
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('Quiz 2', 15, 20, 'QUIZZES'));
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('Midterm', 78, 100, 'MIDTERM'));
+        gradebook.addAssignment('S001', 'Computer Science 101', new Assignment('Final Exam', 88, 100, 'FINAL_EXAM'));
+        gradebook.addAssignment('S001', 'Mathematics 201', new Assignment('HW 1', 70, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S001', 'Mathematics 201', new Assignment('HW 2', 80, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S001', 'Mathematics 201', new Assignment('Quiz 1', 14, 20, 'QUIZZES'));
+        gradebook.addAssignment('S001', 'Mathematics 201', new Assignment('Midterm', 65, 100, 'MIDTERM'));
+        gradebook.addAssignment('S001', 'Mathematics 201', new Assignment('Final Exam', 72, 100, 'FINAL_EXAM'));
+
+        gradebook.enrollInCourse('S002', 'Physics 101', 4);
+        gradebook.enrollInCourse('S002', 'English 101', 3);
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('HW 1', 95, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('HW 2', 88, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('Quiz 1', 19, 20, 'QUIZZES'));
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('Quiz 2', 20, 20, 'QUIZZES'));
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('Midterm', 91, 100, 'MIDTERM'));
+        gradebook.addAssignment('S002', 'Physics 101', new Assignment('Final Exam', 93, 100, 'FINAL_EXAM'));
+        gradebook.addAssignment('S002', 'English 101', new Assignment('Essay 1', 82, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S002', 'English 101', new Assignment('Quiz 1', 17, 20, 'QUIZZES'));
+        gradebook.addAssignment('S002', 'English 101', new Assignment('Midterm', 75, 100, 'MIDTERM'));
+        gradebook.addAssignment('S002', 'English 101', new Assignment('Final Exam', 80, 100, 'FINAL_EXAM'));
+
+        gradebook.enrollInCourse('S003', 'Chemistry 101', 4);
+        gradebook.enrollInCourse('S003', 'History 201', 3);
+        gradebook.addAssignment('S003', 'Chemistry 101', new Assignment('Lab Report 1', 90, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S003', 'Chemistry 101', new Assignment('Lab Report 2', 85, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S003', 'Chemistry 101', new Assignment('Quiz 1', 16, 20, 'QUIZZES'));
+        gradebook.addAssignment('S003', 'Chemistry 101', new Assignment('Midterm', 82, 100, 'MIDTERM'));
+        gradebook.addAssignment('S003', 'Chemistry 101', new Assignment('Final Exam', 78, 100, 'FINAL_EXAM'));
+        gradebook.addAssignment('S003', 'History 201', new Assignment('Essay 1', 88, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S003', 'History 201', new Assignment('Essay 2', 92, 100, 'HOMEWORK'));
+        gradebook.addAssignment('S003', 'History 201', new Assignment('Midterm', 85, 100, 'MIDTERM'));
+        gradebook.addAssignment('S003', 'History 201', new Assignment('Final Exam', 90, 100, 'FINAL_EXAM'));
+    })();
+
+    // ── Helpers ──
+    function toast(title, msg, type = 'success') {
+        const container = document.getElementById('toasts');
+        const el = document.createElement('div');
+        el.className = 'toast ' + type;
+        el.innerHTML = `<div class="toast-title">${escapeHtml(title)}</div><div class="toast-msg">${escapeHtml(msg)}</div>`;
+        container.appendChild(el);
+        setTimeout(() => el.remove(), 4000);
+    }
+    function escapeHtml(t) { const d = document.createElement('div'); d.textContent = t; return d.innerHTML; }
+    function gradeBadge(l) { return `<span class="badge badge-${l.toLowerCase()}">${l}</span>`; }
+    function gradeBarClass(l) { return l.toLowerCase(); }
+    function catBadge(c) {
+        const cls = { HOMEWORK: 'badge-hw', QUIZZES: 'badge-quiz', MIDTERM: 'badge-mid', FINAL_EXAM: 'badge-final' };
+        const lbl = { HOMEWORK: 'HW', QUIZZES: 'Quiz', MIDTERM: 'Midterm', FINAL_EXAM: 'Final' };
+        return `<span class="badge ${cls[c]}">${lbl[c]}</span>`;
+    }
+
+    function showSection(name) {
+        document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+        document.getElementById('sec-' + name).classList.add('active');
+        document.querySelectorAll('.sidebar button').forEach(b => b.classList.remove('active'));
+        const btns = document.querySelectorAll('.sidebar button');
+        const map = { 'dashboard': 0, 'add-student': 1, 'enroll': 2, 'add-assignment': 3, 'grades': 4, 'transcript': 5, 'grade-predictor': 7, 'at-risk': 8, 'study-planner': 9 };
+        if (map[name] !== undefined && btns[map[name]]) btns[map[name]].classList.add('active');
+
+        refreshStudentDropdowns();
+        if (name === 'dashboard') refreshDashboard();
+        if (name === 'add-assignment') loadCoursesForAssignment();
+        if (name === 'grades') loadGrades();
+        if (name === 'grade-predictor') runGradePredictor();
+        if (name === 'at-risk') runAtRiskDetection();
+        if (name === 'study-planner') loadStudyPlan();
+    }
+
+    function refreshStudentDropdowns() {
+        for (const id of ['en-student', 'aa-student', 'gr-student', 'tr-student', 'sp-student']) {
+            const sel = document.getElementById(id);
+            if (!sel) continue;
+            const prev = sel.value;
+            sel.innerHTML = '';
+            for (const [sid, st] of gradebook.students) {
+                const opt = document.createElement('option');
+                opt.value = sid;
+                opt.textContent = `${sid} — ${st.name} (${st.courses.length} courses)`;
+                sel.appendChild(opt);
+            }
+            if (prev && gradebook.students.has(prev)) sel.value = prev;
+        }
+    }
+
+    function loadCoursesForAssignment() {
+        const sid = document.getElementById('aa-student').value;
+        const sel = document.getElementById('aa-course');
+        sel.innerHTML = '';
+        if (!sid || !gradebook.students.has(sid)) return;
+        for (const c of gradebook.students.get(sid).courses) {
+            const opt = document.createElement('option');
+            opt.value = c.courseName;
+            opt.textContent = `${c.courseName} (${c.creditHours} credits)`;
+            sel.appendChild(opt);
+        }
+    }
+
+    function refreshDashboard() {
+        let totalStudents = gradebook.students.size, totalCourses = 0, totalAssignments = 0, avgGPA = 0;
+        for (const [sid, st] of gradebook.students) {
+            totalCourses += st.courses.length;
+            for (const c of st.courses) totalAssignments += c.assignments.length;
+            avgGPA += gradebook.calculateGPA(sid);
+        }
+        avgGPA = totalStudents > 0 ? avgGPA / totalStudents : 0;
+
+        document.getElementById('stat-cards').innerHTML = `
+            <div class="stat-card"><div class="label">Students</div><div class="value purple">${totalStudents}</div></div>
+            <div class="stat-card"><div class="label">Enrollments</div><div class="value blue">${totalCourses}</div></div>
+            <div class="stat-card"><div class="label">Assignments</div><div class="value amber">${totalAssignments}</div></div>
+            <div class="stat-card"><div class="label">Avg GPA</div><div class="value green">${avgGPA.toFixed(2)}</div></div>`;
+
+        const wrap = document.getElementById('student-cards-wrap');
+        if (totalStudents === 0) { wrap.innerHTML = '<div class="empty-state"><span class="icon">📚</span><p>No students yet.</p></div>'; return; }
+
+        let html = '<div class="student-cards">';
+        for (const [sid, st] of gradebook.students) {
+            const gpa = gradebook.calculateGPA(sid);
+            html += `<div class="student-card" onclick="viewStudentGrades('${sid}')">
+                <div class="s-name">${escapeHtml(st.name)}</div><div class="s-id">${sid}</div>
+                <div class="s-courses">${escapeHtml(st.courses.map(c=>c.courseName).join(', ') || 'No courses')}</div>
+                <div class="s-gpa">GPA: ${gpa.toFixed(2)}</div></div>`;
+        }
+        html += '</div>';
+
+        html += `<h3 style="margin:20px 0 12px;color:#94a3b8;font-size:0.9rem;">All Course Grades</h3>`;
+        html += `<table><thead><tr><th>Student</th><th>Course</th><th>Credits</th><th>Grade</th><th>Letter</th><th>GPA Pts</th><th>Actions</th></tr></thead><tbody>`;
+        for (const [sid, st] of gradebook.students) {
+            for (const c of st.courses) {
+                const g = c.calculateCourseGrade(), l = Course.getLetterGrade(g), gp = Course.getGpaPoints(l);
+                html += `<tr><td><strong>${escapeHtml(st.name)}</strong><br><span style="color:#64748b;font-size:0.8rem;">${sid}</span></td>
+                    <td>${escapeHtml(c.courseName)}</td><td>${c.creditHours}</td>
+                    <td><div class="grade-bar-wrap"><div class="grade-bar ${gradeBarClass(l)}" style="width:${Math.min(g,100)}%"></div></div> ${g.toFixed(1)}%</td>
+                    <td>${gradeBadge(l)}</td><td>${gp.toFixed(1)}</td>
+                    <td class="actions-cell"><button class="act-view" onclick="viewStudentGrades('${sid}')">Grades</button>
+                    <button class="act-transcript" onclick="quickTranscript('${sid}')">Transcript</button></td></tr>`;
+            }
+        }
+        html += '</tbody></table>';
+        wrap.innerHTML = html;
+    }
+
+    function viewStudentGrades(sid) { showSection('grades'); document.getElementById('gr-student').value = sid; loadGrades(); }
+    function quickTranscript(sid) { showSection('transcript'); document.getElementById('tr-student').value = sid; showTranscript(); }
+
+    function addStudent() {
+        const id = document.getElementById('as-id').value.trim(), name = document.getElementById('as-name').value.trim();
+        if (!id || !name) { toast('Error', 'Fill in all fields.', 'error'); return; }
+        try { gradebook.addStudent(id, name); toast('Student Added', `${name} (${id})`); document.getElementById('as-id').value = ''; document.getElementById('as-name').value = ''; showSection('dashboard'); }
+        catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function enrollCourse() {
+        const sid = document.getElementById('en-student').value, course = document.getElementById('en-course').value.trim(), cr = parseInt(document.getElementById('en-credits').value) || 3;
+        if (!sid || !course) { toast('Error', 'Fill in all fields.', 'error'); return; }
+        try { gradebook.enrollInCourse(sid, course, cr); toast('Enrolled', `${gradebook.students.get(sid).name} in ${course}`); document.getElementById('en-course').value = ''; refreshStudentDropdowns(); }
+        catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function addAssignment() {
+        const sid = document.getElementById('aa-student').value, cn = document.getElementById('aa-course').value;
+        const name = document.getElementById('aa-name').value.trim(), cat = document.getElementById('aa-category').value;
+        const earned = parseFloat(document.getElementById('aa-earned').value), possible = parseFloat(document.getElementById('aa-possible').value);
+        if (!sid || !cn || !name || isNaN(earned) || isNaN(possible)) { toast('Error', 'Fill in all fields.', 'error'); return; }
+        try {
+            const a = new Assignment(name, earned, possible, cat);
+            gradebook.addAssignment(sid, cn, a);
+            toast('Assignment Added', `${name}: ${earned}/${possible} (${a.getPercentageScore().toFixed(1)}%)`);
+            document.getElementById('aa-name').value = ''; document.getElementById('aa-earned').value = ''; document.getElementById('aa-possible').value = '';
+        } catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    function loadGrades() {
+        const sid = document.getElementById('gr-student').value;
+        const content = document.getElementById('grades-content');
+        if (!sid || !gradebook.students.has(sid)) { content.innerHTML = '<div class="empty-state"><p>Select a student.</p></div>'; return; }
+        const student = gradebook.students.get(sid);
+        if (student.courses.length === 0) { content.innerHTML = '<div class="empty-state"><span class="icon">📝</span><p>No courses enrolled.</p></div>'; return; }
+
+        const gpa = gradebook.calculateGPA(sid);
+        let html = `<div style="margin-bottom:20px;font-size:1.1rem;"><strong>${escapeHtml(student.name)}</strong> <span style="color:#64748b">(${sid})</span> &mdash; Cumulative GPA: <strong style="color:#a78bfa;">${gpa.toFixed(2)}</strong></div>`;
+
+        for (const course of student.courses) {
+            const cg = course.calculateCourseGrade(), l = Course.getLetterGrade(cg);
+            html += `<div class="course-panel"><h3>${escapeHtml(course.courseName)} <span style="color:#64748b;font-size:0.85rem;">(${course.creditHours} cr)</span> &mdash; ${cg.toFixed(1)}% ${gradeBadge(l)}</h3>`;
+            html += '<div class="cat-summary">';
+            for (const cat of CATEGORIES) {
+                const avg = course.getCategoryAverage(cat.name);
+                const col = avg < 0 ? '#475569' : avg >= 90 ? '#4ade80' : avg >= 80 ? '#38bdf8' : avg >= 70 ? '#fbbf24' : avg >= 60 ? '#fb923c' : '#f87171';
+                html += `<div class="cat-item"><div class="cat-name">${cat.label}</div><div class="cat-avg" style="color:${col}">${avg < 0 ? 'N/A' : avg.toFixed(1)+'%'}</div><div class="cat-weight">Weight: ${cat.weight}%</div></div>`;
+            }
+            html += '</div>';
+            if (course.assignments.length > 0) {
+                html += `<table><thead><tr><th>Assignment</th><th>Category</th><th>Score</th><th>Percentage</th></tr></thead><tbody>`;
+                for (const a of course.assignments) {
+                    const p = a.getPercentageScore(), pl = Course.getLetterGrade(p);
+                    html += `<tr><td>${escapeHtml(a.name)}</td><td>${catBadge(a.category)}</td><td>${a.pointsEarned}/${a.pointsPossible}</td>
+                        <td><div class="grade-bar-wrap"><div class="grade-bar ${gradeBarClass(pl)}" style="width:${Math.min(p,100)}%"></div></div> ${p.toFixed(1)}%</td></tr>`;
+                }
+                html += '</tbody></table>';
+            }
+            html += '</div>';
+        }
+        content.innerHTML = html;
+    }
+
+    function showTranscript() {
+        const sid = document.getElementById('tr-student').value;
+        const out = document.getElementById('transcript-output');
+        if (!sid) { out.innerHTML = ''; return; }
+        try { out.innerHTML = `<div class="transcript">${escapeHtml(gradebook.generateTranscript(sid))}</div>`; }
+        catch (e) { toast('Error', e.message, 'error'); }
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 1: GRADE PREDICTOR (Neural Network)
+    // ════════════════════════════════════════════════════════════════
+
+    function runGradePredictor() {
+        const wrap = document.getElementById('predictor-content');
+
+        // Build training data from all student-course pairs
+        // Features: [hwAvg/100, quizAvg/100, midtermAvg/100, numAssignments/10]
+        // Target: [finalGrade/100]
+        const dataset = [];
+        const courseData = [];
+
+        for (const [sid, student] of gradebook.students) {
+            for (const course of student.courses) {
+                const hwAvg = course.getCategoryAverage('HOMEWORK');
+                const quizAvg = course.getCategoryAverage('QUIZZES');
+                const midAvg = course.getCategoryAverage('MIDTERM');
+                const finalAvg = course.getCategoryAverage('FINAL_EXAM');
+                const grade = course.calculateCourseGrade();
+                const nAssign = course.assignments.length;
+
+                if (nAssign >= 2) {
+                    dataset.push({
+                        input: [
+                            (hwAvg >= 0 ? hwAvg : 50) / 100,
+                            (quizAvg >= 0 ? quizAvg : 50) / 100,
+                            (midAvg >= 0 ? midAvg : 50) / 100,
+                            Math.min(nAssign / 10, 1)
+                        ],
+                        target: [grade / 100]
+                    });
+                }
+
+                courseData.push({ sid, studentName: student.name, courseName: course.courseName, course, grade,
+                    hwAvg, quizAvg, midAvg, finalAvg, nAssign });
+            }
+        }
+
+        // Also generate synthetic training data for better generalization
+        for (let i = 0; i < 50; i++) {
+            const hw = 0.4 + Math.random() * 0.6;
+            const quiz = 0.3 + Math.random() * 0.7;
+            const mid = 0.3 + Math.random() * 0.7;
+            const n = 0.3 + Math.random() * 0.7;
+            // Simulate grade as weighted combination with noise
+            const grade = hw * 0.2 + quiz * 0.2 + mid * 0.25 + (hw + quiz + mid) / 3 * 0.35 + (Math.random() - 0.5) * 0.05;
+            dataset.push({ input: [hw, quiz, mid, n], target: [Math.max(0, Math.min(1, grade))] });
+        }
+
+        // Train
+        const nn = new NeuralNetwork([4, 8, 6, 1]);
+        const losses = nn.train(dataset, 400, 0.4);
+        const finalLoss = losses[losses.length - 1];
+
+        let html = `<div class="ml-panel"><h3>Model Training</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Feedforward Neural Network (Backprop)</span></div>
+                <div class="ti-row"><span class="ti-label">Architecture</span><span class="ti-value">4 → 8 → 6 → 1 neurons</span></div>
+                <div class="ti-row"><span class="ti-label">Features</span><span class="ti-value">HW Avg, Quiz Avg, Midterm Avg, Assignment Count</span></div>
+                <div class="ti-row"><span class="ti-label">Training Samples</span><span class="ti-value">${dataset.length} (${courseData.length} real + ${dataset.length - courseData.length} synthetic)</span></div>
+                <div class="ti-row"><span class="ti-label">Epochs</span><span class="ti-value">400</span></div>
+                <div class="ti-row"><span class="ti-label">Final Loss</span><span class="ti-value">${finalLoss.toFixed(6)}</span></div>
+                <div class="training-bar"><div class="fill" style="width:${Math.max(5, 100 - finalLoss * 500)}%"></div></div>
+            </div></div>`;
+
+        // Predictions for each student-course
+        html += `<div class="ml-panel"><h3>Grade Predictions</h3>
+            <table><thead><tr><th>Student</th><th>Course</th><th>Current Grade</th><th>NN Predicted</th><th>Difference</th><th>Predicted Letter</th></tr></thead><tbody>`;
+
+        for (const cd of courseData) {
+            const input = [
+                (cd.hwAvg >= 0 ? cd.hwAvg : 50) / 100,
+                (cd.quizAvg >= 0 ? cd.quizAvg : 50) / 100,
+                (cd.midAvg >= 0 ? cd.midAvg : 50) / 100,
+                Math.min(cd.nAssign / 10, 1)
+            ];
+            const predicted = nn.predict(input)[0] * 100;
+            const diff = predicted - cd.grade;
+            const predLetter = Course.getLetterGrade(predicted);
+            const diffColor = Math.abs(diff) < 3 ? '#4ade80' : Math.abs(diff) < 8 ? '#fbbf24' : '#f87171';
+
+            html += `<tr>
+                <td><strong>${escapeHtml(cd.studentName)}</strong></td>
+                <td>${escapeHtml(cd.courseName)}</td>
+                <td>${cd.grade.toFixed(1)}% ${gradeBadge(Course.getLetterGrade(cd.grade))}</td>
+                <td style="font-weight:700;">${predicted.toFixed(1)}%</td>
+                <td style="color:${diffColor}">${diff >= 0 ? '+' : ''}${diff.toFixed(1)}%</td>
+                <td>${gradeBadge(predLetter)}</td>
+            </tr>`;
+        }
+        html += '</tbody></table></div>';
+
+        // "What if" simulator
+        html += `<div class="ml-panel"><h3>What-If Simulator</h3>
+            <p style="color:#94a3b8;font-size:0.88rem;margin-bottom:16px;">Enter hypothetical category averages to predict the final grade.</p>
+            <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;">
+                <div class="form-group"><label>HW Avg %</label><input type="number" id="wif-hw" value="85" min="0" max="100" style="max-width:100px;"></div>
+                <div class="form-group"><label>Quiz Avg %</label><input type="number" id="wif-quiz" value="80" min="0" max="100" style="max-width:100px;"></div>
+                <div class="form-group"><label>Midterm %</label><input type="number" id="wif-mid" value="75" min="0" max="100" style="max-width:100px;"></div>
+                <button class="btn btn-primary" onclick="runWhatIf()">Predict</button>
+                <div id="wif-result" style="font-size:1.2rem;font-weight:700;margin-left:12px;"></div>
+            </div></div>`;
+
+        wrap.innerHTML = html;
+
+        // Store NN globally for what-if
+        window._gradeNN = nn;
+    }
+
+    function runWhatIf() {
+        if (!window._gradeNN) return;
+        const hw = (parseFloat(document.getElementById('wif-hw').value) || 0) / 100;
+        const quiz = (parseFloat(document.getElementById('wif-quiz').value) || 0) / 100;
+        const mid = (parseFloat(document.getElementById('wif-mid').value) || 0) / 100;
+        const predicted = window._gradeNN.predict([hw, quiz, mid, 0.6])[0] * 100;
+        const letter = Course.getLetterGrade(predicted);
+        const color = predicted >= 90 ? '#4ade80' : predicted >= 80 ? '#38bdf8' : predicted >= 70 ? '#fbbf24' : predicted >= 60 ? '#fb923c' : '#f87171';
+        document.getElementById('wif-result').innerHTML = `<span style="color:${color}">Predicted: ${predicted.toFixed(1)}% (${letter})</span>`;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 2: AT-RISK STUDENT DETECTION
+    // ════════════════════════════════════════════════════════════════
+
+    function runAtRiskDetection() {
+        const wrap = document.getElementById('risk-content');
+        const results = [];
+
+        for (const [sid, student] of gradebook.students) {
+            const gpa = gradebook.calculateGPA(sid);
+            let minGrade = 100, maxGrade = 0, totalGrade = 0, courseCount = 0;
+            const courseRisks = [];
+
+            for (const course of student.courses) {
+                const grade = course.calculateCourseGrade();
+                const letter = Course.getLetterGrade(grade);
+                minGrade = Math.min(minGrade, grade);
+                maxGrade = Math.max(maxGrade, grade);
+                totalGrade += grade;
+                courseCount++;
+
+                // Category weakness detection
+                const weakCats = [];
+                for (const cat of CATEGORIES) {
+                    const avg = course.getCategoryAverage(cat.name);
+                    if (avg >= 0 && avg < 70) weakCats.push(cat.label + ' (' + avg.toFixed(0) + '%)');
+                }
+
+                // Risk factors for this course
+                let courseRisk = 0;
+                if (grade < 60) courseRisk += 40;
+                else if (grade < 70) courseRisk += 25;
+                else if (grade < 80) courseRisk += 10;
+                if (weakCats.length >= 2) courseRisk += 15;
+                if (weakCats.length >= 3) courseRisk += 10;
+
+                // Trend analysis: are later assignments worse?
+                const assignments = course.assignments;
+                if (assignments.length >= 3) {
+                    const firstHalf = assignments.slice(0, Math.floor(assignments.length / 2));
+                    const secondHalf = assignments.slice(Math.floor(assignments.length / 2));
+                    const avgFirst = firstHalf.reduce((s, a) => s + a.getPercentageScore(), 0) / firstHalf.length;
+                    const avgSecond = secondHalf.reduce((s, a) => s + a.getPercentageScore(), 0) / secondHalf.length;
+                    if (avgSecond < avgFirst - 5) courseRisk += 15; // declining performance
+                }
+
+                courseRisks.push({ course: course.courseName, grade, letter, risk: Math.min(100, courseRisk), weakCats });
+            }
+
+            // Overall risk
+            let overallRisk = 0;
+            if (gpa < 2.0) overallRisk += 35;
+            else if (gpa < 2.5) overallRisk += 20;
+            else if (gpa < 3.0) overallRisk += 10;
+            if (minGrade < 60) overallRisk += 25;
+            else if (minGrade < 70) overallRisk += 15;
+            overallRisk += courseRisks.reduce((s, cr) => s + cr.risk, 0) / Math.max(courseRisks.length, 1) * 0.3;
+            overallRisk = Math.min(100, overallRisk);
+
+            results.push({ sid, name: student.name, gpa, overallRisk, courseRisks, minGrade, maxGrade, avgGrade: courseCount > 0 ? totalGrade / courseCount : 0 });
+        }
+
+        // Sort by risk (highest first)
+        results.sort((a, b) => b.overallRisk - a.overallRisk);
+
+        let atRiskCount = results.filter(r => r.overallRisk >= 40).length;
+        let watchCount = results.filter(r => r.overallRisk >= 20 && r.overallRisk < 40).length;
+
+        let html = `<div class="ml-panel"><h3>Detection Model</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Multi-Factor Risk Scoring + Trend Analysis</span></div>
+                <div class="ti-row"><span class="ti-label">Risk Factors</span><span class="ti-value">GPA, Min Grade, Category Weakness, Performance Trend</span></div>
+                <div class="ti-row"><span class="ti-label">Students Analyzed</span><span class="ti-value">${results.length}</span></div>
+            </div>
+            <div class="stat-cards">
+                <div class="stat-card"><div class="label">At Risk</div><div class="value red">${atRiskCount}</div></div>
+                <div class="stat-card"><div class="label">Watch List</div><div class="value amber">${watchCount}</div></div>
+                <div class="stat-card"><div class="label">Safe</div><div class="value green">${results.length - atRiskCount - watchCount}</div></div>
+            </div></div>`;
+
+        for (const r of results) {
+            const riskLabel = r.overallRisk >= 40 ? 'AT RISK' : r.overallRisk >= 20 ? 'WATCH' : 'SAFE';
+            const riskBadge = r.overallRisk >= 40 ? '<span class="badge badge-risk">AT RISK</span>'
+                            : r.overallRisk >= 20 ? '<span class="badge badge-warn">WATCH</span>'
+                            : '<span class="badge badge-safe">SAFE</span>';
+            const healthClass = r.overallRisk >= 40 ? 'health-poor' : r.overallRisk >= 20 ? 'health-fair' : r.overallRisk < 10 ? 'health-excellent' : 'health-good';
+
+            html += `<div class="ml-panel">
+                <h3>${escapeHtml(r.name)} <span style="color:#64748b;font-size:0.85rem;">(${r.sid})</span>
+                    <span style="float:right;">${riskBadge} <span style="font-size:1.1rem;font-weight:700;color:${r.overallRisk >= 40 ? '#f87171' : r.overallRisk >= 20 ? '#fbbf24' : '#4ade80'}">${r.overallRisk.toFixed(0)}% risk</span></span>
+                </h3>
+                <div class="health-meter ${healthClass}"><div class="fill" style="width:${100 - r.overallRisk}%"></div></div>
+                <div class="stat-cards" style="margin-top:12px;">
+                    <div class="stat-card"><div class="label">GPA</div><div class="value ${r.gpa >= 3 ? 'green' : r.gpa >= 2 ? 'amber' : 'red'}">${r.gpa.toFixed(2)}</div></div>
+                    <div class="stat-card"><div class="label">Lowest Grade</div><div class="value ${r.minGrade >= 80 ? 'green' : r.minGrade >= 60 ? 'amber' : 'red'}">${r.minGrade.toFixed(0)}%</div></div>
+                    <div class="stat-card"><div class="label">Avg Grade</div><div class="value blue">${r.avgGrade.toFixed(1)}%</div></div>
+                </div>`;
+
+            // Per-course breakdown
+            html += `<table style="margin-top:8px;"><thead><tr><th>Course</th><th>Grade</th><th>Letter</th><th>Course Risk</th><th>Weak Areas</th></tr></thead><tbody>`;
+            for (const cr of r.courseRisks) {
+                html += `<tr><td>${escapeHtml(cr.course)}</td><td>${cr.grade.toFixed(1)}%</td><td>${gradeBadge(cr.letter)}</td>
+                    <td class="${cr.risk >= 30 ? 'risk-high' : cr.risk >= 15 ? 'risk-med' : 'risk-low'}" style="font-weight:700;">${cr.risk.toFixed(0)}%</td>
+                    <td style="font-size:0.85rem;color:#94a3b8;">${cr.weakCats.length > 0 ? cr.weakCats.join(', ') : 'None'}</td></tr>`;
+            }
+            html += '</tbody></table></div>';
+        }
+
+        wrap.innerHTML = html;
+    }
+
+    // ════════════════════════════════════════════════════════════════
+    // ML FEATURE 3: AI STUDY PLANNER (Multi-Factor + Regression)
+    // ════════════════════════════════════════════════════════════════
+
+    function loadStudyPlan() {
+        const sid = document.getElementById('sp-student').value;
+        const wrap = document.getElementById('planner-content');
+        if (!sid || !gradebook.students.has(sid)) { wrap.innerHTML = '<div class="empty-state"><p>Select a student.</p></div>'; return; }
+
+        const student = gradebook.students.get(sid);
+        if (student.courses.length === 0) { wrap.innerHTML = '<div class="empty-state"><p>No courses enrolled.</p></div>'; return; }
+
+        let html = `<div class="ml-panel"><h3>Analysis Model</h3>
+            <div class="training-info">
+                <div class="ti-row"><span class="ti-label">Algorithm</span><span class="ti-value">Category Gap Analysis + Linear Regression + Priority Scoring</span></div>
+                <div class="ti-row"><span class="ti-label">Analysis For</span><span class="ti-value">${escapeHtml(student.name)} (${student.courses.length} courses)</span></div>
+            </div></div>`;
+
+        const allRecs = [];
+
+        for (const course of student.courses) {
+            const grade = course.calculateCourseGrade();
+            const targetGrade = grade < 60 ? 70 : grade < 70 ? 80 : grade < 80 ? 90 : 95;
+            const gap = targetGrade - grade;
+
+            html += `<div class="ml-panel"><h3>${escapeHtml(course.courseName)} &mdash; Current: ${grade.toFixed(1)}% ${gradeBadge(Course.getLetterGrade(grade))}</h3>`;
+
+            // Category analysis
+            const catAnalysis = [];
+            for (const cat of CATEGORIES) {
+                const avg = course.getCategoryAverage(cat.name);
+                const weight = course.categoryWeights[cat.name];
+
+                if (avg < 0) {
+                    catAnalysis.push({ cat, avg: -1, weight, gap: weight, priority: weight, status: 'missing', improvePotential: weight });
+                } else {
+                    const maxImprove = (100 - avg) * weight / 100;
+                    const urgency = avg < 60 ? 3 : avg < 70 ? 2.5 : avg < 80 ? 1.5 : avg < 90 ? 1 : 0.5;
+                    catAnalysis.push({ cat, avg, weight, gap: 100 - avg, priority: maxImprove * urgency, status: avg >= 90 ? 'strong' : avg >= 80 ? 'good' : avg >= 70 ? 'needs-work' : 'critical', improvePotential: maxImprove });
+                }
+            }
+
+            // Trend analysis via linear regression
+            const assignments = course.assignments;
+            let trendMsg = 'Not enough data';
+            if (assignments.length >= 3) {
+                const reg = new LinearRegression();
+                reg.fit(assignments.map((_, i) => i), assignments.map(a => a.getPercentageScore()));
+                trendMsg = reg.slope > 2 ? 'Improving (+' + reg.slope.toFixed(1) + '%/assignment)' :
+                           reg.slope < -2 ? 'Declining (' + reg.slope.toFixed(1) + '%/assignment)' :
+                           'Stable (' + reg.slope.toFixed(1) + '%/assignment)';
+            }
+
+            // Category bar chart
+            html += `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">`;
+            for (const ca of catAnalysis.sort((a, b) => b.priority - a.priority)) {
+                const color = ca.status === 'strong' ? '#4ade80' : ca.status === 'good' ? '#38bdf8' : ca.status === 'needs-work' ? '#fbbf24' : ca.status === 'missing' ? '#64748b' : '#f87171';
+                html += `<div style="flex:1;min-width:140px;background:#0f172a;border-radius:8px;padding:12px;text-align:center;">
+                    <div style="font-size:0.75rem;color:#64748b;text-transform:uppercase;">${ca.cat.label}</div>
+                    <div style="font-size:1.3rem;font-weight:700;color:${color};margin:4px 0;">${ca.avg < 0 ? 'N/A' : ca.avg.toFixed(0) + '%'}</div>
+                    <div style="font-size:0.72rem;color:#475569;">Improve potential: +${ca.improvePotential.toFixed(1)}pts</div>
+                </div>`;
+            }
+            html += `</div>`;
+            html += `<p style="font-size:0.88rem;color:#94a3b8;margin-bottom:16px;">Performance Trend: <strong style="color:${trendMsg.includes('Improving') ? '#4ade80' : trendMsg.includes('Declining') ? '#f87171' : '#fbbf24'}">${trendMsg}</strong></p>`;
+
+            // Recommendations
+            const sorted = catAnalysis.sort((a, b) => b.priority - a.priority);
+            for (const ca of sorted) {
+                if (ca.status === 'strong') continue;
+                const pClass = ca.status === 'critical' || ca.status === 'missing' ? 'priority-high' : ca.status === 'needs-work' ? 'priority-med' : 'priority-low';
+                const pLabel = pClass === 'priority-high' ? 'HIGH' : pClass === 'priority-med' ? 'MEDIUM' : 'LOW';
+
+                let advice;
+                if (ca.status === 'missing') {
+                    advice = `No ${ca.cat.label.toLowerCase()} scores recorded yet. This category is worth ${ca.weight}% of the grade. Prepare early to maximize impact.`;
+                } else if (ca.status === 'critical') {
+                    advice = `${ca.cat.label} average is ${ca.avg.toFixed(0)}% (critical). Focus intensive study here. Improving by 15% would add ~${(15 * ca.weight / 100).toFixed(1)} points to the course grade.`;
+                } else if (ca.status === 'needs-work') {
+                    advice = `${ca.cat.label} average is ${ca.avg.toFixed(0)}%. Moderate effort here can push the grade up. A 10% improvement adds ~${(10 * ca.weight / 100).toFixed(1)} points.`;
+                } else {
+                    advice = `${ca.cat.label} is at ${ca.avg.toFixed(0)}% — solid but could be stronger. Fine-tuning here yields ~${(5 * ca.weight / 100).toFixed(1)} additional points.`;
+                }
+
+                html += `<div class="rec-card ${pClass}">
+                    <div class="rec-title">${ca.cat.label} <span style="float:right;font-size:0.78rem;color:#64748b;">Priority: ${pLabel}</span></div>
+                    <div class="rec-desc">${advice}</div>
+                    <div class="rec-meta">Weight: ${ca.weight}% | Current: ${ca.avg < 0 ? 'N/A' : ca.avg.toFixed(0)+'%'} | Improve potential: +${ca.improvePotential.toFixed(1)} pts</div>
+                </div>`;
+            }
+
+            // Target grade path
+            html += `<div style="margin-top:12px;padding:12px;background:#0f172a;border-radius:8px;">
+                <strong>Path to ${Course.getLetterGrade(targetGrade)} (${targetGrade}%)</strong>: Need +${gap.toFixed(1)} points. `;
+            const topCat = sorted[0];
+            if (topCat && gap > 0) {
+                html += `Focus on <strong>${topCat.cat.label}</strong> — improving it by ${Math.min(gap / topCat.weight * 100, 30).toFixed(0)}% can close the gap.`;
+            }
+            html += `</div></div>`;
+        }
+
+        wrap.innerHTML = html;
+    }
+
+    // ── Init ──
+    refreshDashboard();
+    </script>
+</body>
+</html>
